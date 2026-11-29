@@ -16,6 +16,8 @@ Everything in the app is synthetic. "Udaya Bank" does not exist and no real bank
 | 4. Ask | A scorecard and plain-English questions. Each answer comes with exact drivers, a product split, causes tested against the data, and a reasoning trace |
 | 5. Simulate | Six levers (repo rate, CASA share, loan growth, deposit growth, slippage ratio, costs) carried through to margin, asset quality, capital and liquidity |
 
+Tooltips: hover the small "i" on any card, or any dotted-underlined metric name, for its definition, formula, latest value and source. In the knowledge graph, drag a node to pull it out (it stays where dropped), double-click a node or use "Isolate selected" to see only its neighbourhood (1 or 2 steps), and use "Release pinned", "Fit to view" or "Reset layout" to tidy up.
+
 Presenter aids (no button on screen): press **N** for a small corner card with a three-line talk track (say, show, land), or **P** to open the notes in a separate window you keep on your own screen; arrow keys in that window drive the deck. The left and right arrow keys move between steps. The shortcuts are also listed under Settings. Detail sits behind dropdowns so each screen reads at a glance.
 
 ## How it works

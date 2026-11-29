@@ -42,7 +42,7 @@ button:disabled { opacity: .45; cursor: default }
 /* ---- shell */
 .top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 10px 20px; background: var(--surface); border-top: 4px solid var(--green); border-bottom: 1px solid var(--line) }
 .brand { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-size: 19px; letter-spacing: -.01em }
-.brand b { font-weight: 700 } .brand .lens { font-weight: 400 }
+.brand b { font-weight: 700 } .brand .lens { font-weight: 400 } .brand > span:first-child { white-space: nowrap }
 .brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-left: 2px }
 .bank { font: 600 12px var(--body); color: var(--muted); border-left: 1px solid var(--line); padding-left: 12px }
 .steps { display: flex; flex-wrap: wrap; border: 1px solid var(--line); margin-right: auto }
@@ -124,10 +124,17 @@ td.r, th.r { text-align: right; padding-right: 0; padding-left: 12px }
 .clean small { grid-column: 1 / -1; font: 11.5px var(--body); color: var(--muted); margin-bottom: 5px }
 
 /* ---- step 3 */
-.graph { position: relative; height: min(68vh, 640px); min-height: 420px; background: #fafafa; overflow: hidden }
+.graph { position: relative; height: min(76vh, 780px); min-height: 460px; background: #fafafa; overflow: hidden }
+.gtools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--surface) }
+.gtools button, .gtools select { padding: 4px 10px; font-size: 12.5px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface) }
+.gtools .sep { flex: 1 }
+.find { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 2px; padding: 5px 9px; width: 190px }
 .graph svg { width: 100%; height: 100%; display: block; cursor: grab }
 .graph .edge { stroke: var(--line-strong); stroke-opacity: .45; fill: none } .graph .edge.causal { stroke: var(--accent); stroke-dasharray: 4 3; stroke-opacity: .6 } .graph .edge.rule { stroke: var(--policy); stroke-opacity: .7 }
-.graph .node circle { stroke: #fff; stroke-width: 1.5; cursor: pointer } .graph .node text { font: 600 11px var(--body); fill: var(--ink); paint-order: stroke; stroke: #fafafa; stroke-width: 3px; pointer-events: none }
+.graph .node circle { stroke: #fff; stroke-width: 1.5; cursor: pointer } .graph .node text { font: 600 calc(12px / var(--k, 1)) var(--body); fill: var(--ink); paint-order: stroke; stroke: #fafafa; stroke-width: calc(3px / var(--k, 1)); pointer-events: none }   /* labels keep their size when zoomed */
+.graph g.node { cursor: grab } .graph g.node:active { cursor: grabbing }
+.graph g.node.pinned circle { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 2 }
+.graph g.node.focus circle { stroke: var(--ink); stroke-width: 3 } .graph g.node.focus text { font-size: calc(14px / var(--k, 1)); font-weight: 700 }
 .graph g.node.dim { opacity: .45 } .graph line.dim { opacity: .35 } .graph .node.sel circle { stroke: var(--ink); stroke-width: 3 }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px } .legend span { display: inline-flex; align-items: center; gap: 6px } .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none }
 .bigval { font-family: var(--display); font-size: 32px; font-weight: 700; line-height: 1.1 }
@@ -166,6 +173,18 @@ details > .wf { margin-top: 5px }
 .impact { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
 .impact .tile { border: 1px solid var(--line); border-top-width: 3px; background: var(--surface) } .impact .tile.changed { border-top-color: var(--green) }
 .limitrow { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline }
+
+/* ---- tooltips: an "i" marker on cards, a dotted underline on terms */
+.tip { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 6px; vertical-align: 1px; border: 1px solid var(--line-strong); border-radius: 50%;
+  font: italic 700 10px/1 Georgia, "Times New Roman", serif; color: var(--muted); text-transform: none; letter-spacing: 0; cursor: help; flex: none }
+.tip:hover, .tip:focus-visible, .tip[aria-describedby] { background: var(--ink); border-color: var(--ink); color: #fff }
+.term, .wf .lab .term { text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; cursor: help }
+.term:hover { text-decoration-color: var(--accent) }
+.legend [data-tip] { cursor: help }
+.tooltip { position: fixed; z-index: 60; max-width: 340px; padding: 10px 12px; background: var(--ink); color: #fff; border-top: 3px solid var(--green);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .25); font-size: 12.5px; line-height: 1.5; pointer-events: none; display: flex; flex-direction: column; gap: 4px }
+.tooltip b { font-size: 13.5px } .tooltip p { margin: 0 } .tooltip .m { color: #a7a8aa; font-size: 11.5px }
+.tooltip .v { color: var(--green); font-weight: 700 } .tooltip .f { font: 11.5px/1.5 var(--mono); color: #d0d0ce }
 
 /* ---- settings */
 dialog { border: 1px solid var(--line); border-top: 4px solid var(--green); background: var(--surface); color: var(--ink); padding: 0; width: min(520px, calc(100vw - 32px)) }

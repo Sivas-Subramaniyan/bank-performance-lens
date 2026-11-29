@@ -2,6 +2,7 @@
 // The engine produces every figure. Gemini, when a key is set, only reads the question and writes the summary.
 import { ai } from "./ai.js";
 import { ctx, $, esc, name, node, val, delta, contrib, tone, verChip, sourceLine, formulaText, spark } from "./ui.js";
+import { tip, tipNode, term } from "./tips.js";
 import { good } from "./engine.js";
 
 const SCORE = ["nim", "roa", "roe", "gnpa_ratio", "cet1_ratio", "lcr", "cd_ratio", "cost_to_income"];
@@ -44,7 +45,7 @@ function bars(rootId, rows, max) {
 }
 const verdictChip = c => ({ consistent: `<span class="chip consistent">data agrees</span>`, against: `<span class="chip against">moved the other way</span>`, offsetting: `<span class="chip">cushioned the change</span>`, flat: `<span class="chip">source barely moved</span>`, rule: `<span class="chip good">follows from a rule</span>` }[c.verdict]);
 function causeList(causes) {
-  const row = c => `<div class="cause"><div class="h"><b>${esc(name(c.from))}</b><span class="muted">${c.edge.type === "INFLUENCES" ? "→" : "moves before"}</span><b>${esc(name(c.to))}</b>${verdictChip(c)}</div>
+  const row = c => `<div class="cause"><div class="h"><b>${term(c.from)}</b><span class="muted">${c.edge.type === "INFLUENCES" ? "→" : "moves before"}</span><b>${term(c.to)}</b>${verdictChip(c)}</div>
     <p>${c.srcFrom != null ? `<span class="num">${val(c.from, c.srcFrom)} → ${val(c.from, c.srcTo)}.</span> ` : ""}${esc(c.edge.mechanism || `Usually leads by ${c.edge.lead_months} months.`)}</p></div>`;
   const useful = causes.filter(c => c.verdict !== "flat"), top = useful.slice(0, 4), rest = [...useful.slice(4), ...causes.filter(c => c.verdict === "flat")];
   return top.map(row).join("") + (rest.length ? `<details><summary>${rest.length} more links checked</summary>${rest.map(row).join("")}</details>` : "");
@@ -62,14 +63,14 @@ function answer(plan) {
     const all = E.limits(B.idx), flagged = all.filter(l => l.status !== "ok"), br = flagged.filter(l => l.status === "breach");
     const say = l => `${name(l.metric)} is ${val(l.metric, l.value)} against ${l.operator.startsWith(">") ? "a floor" : "a cap"} of ${val(l.metric, l.threshold)}`;
     return { text: `${br.length ? `${br.length} RBI limit${br.length > 1 ? "s are" : " is"} breached` : "No RBI limit is breached"} and ${flagged.length - br.length} ${flagged.length - br.length === 1 ? "is" : "are"} close, out of ${all.length} tracked in ${B.key}. ${flagged.map(say).join(". ")}.`,
-      evidence: section(`RBI limits, ${B.key}`, `<div class="scroll"><table><tr><th>Metric</th><th class="r">Value</th><th class="r">Limit</th><th>Status</th><th>Policy</th></tr>${all.map(l => `<tr><td>${esc(name(l.metric))}</td><td class="r num">${val(l.metric, l.value)}</td><td class="r num">${esc(l.operator)} ${val(l.metric, l.threshold)}</td><td><span class="chip ${l.status}">${l.status === "ok" ? "comfortable" : l.status === "near" ? "close" : "breached"}</span></td><td class="muted">${esc(name(l.policy))}</td></tr>`).join("")}</table></div>`),
+      evidence: section(`RBI limits, ${B.key}`, `<div class="scroll"><table><tr><th>Metric</th><th class="r">Value</th><th class="r">Limit</th><th>Status</th><th>Policy</th></tr>${all.map(l => `<tr><td>${term(l.metric)}</td><td class="r num">${val(l.metric, l.value)}</td><td class="r num">${esc(l.operator)} ${val(l.metric, l.threshold)}</td><td><span class="chip ${l.status}">${l.status === "ok" ? "comfortable" : l.status === "near" ? "close" : "breached"}</span></td><td class="muted">${esc(name(l.policy))}</td></tr>`).join("")}</table></div>`),
       trace: [`Read every <code>CONSTRAINS</code> link in the ontology: ${all.length} limits set by ${new Set(all.map(l => l.policy)).size} RBI policies.`, `Computed each limited metric for ${B.key} from its formula.`, `Flagged a limit as close when headroom is under 10% of the limit.`],
       follow: flagged.slice(0, 2).map(l => `Why did ${name(l.metric)} change this quarter?`),
       facts: { period: B.key, limits_tracked: all.length, flagged: flagged.map(l => ({ metric: name(l.metric), value: val(l.metric, l.value), limit: `${l.operator} ${val(l.metric, l.threshold)}`, status: l.status, policy: name(l.policy) })) } };
   }
 
   const now = E.value(id, B.idx), before = E.value(id, A.idx), d = now - before;
-  const head = `<div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h4>${esc(n.name)}</h4><div class="bigval num">${val(id, now)}</div><div class="num ${tone(id, d)}">${delta(id, d)} <span class="muted">vs ${A.key} (${val(id, before)})</span></div></div>${spark(E.series(id))}</div>`;
+  const head = `<div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h4>${esc(n.name)} ${tipNode(id)}</h4><div class="bigval num">${val(id, now)}</div><div class="num ${tone(id, d)}">${delta(id, d)} <span class="muted">vs ${A.key} (${val(id, before)})</span></div></div>${spark(E.series(id))}</div>`;
   const defTrace = `Matched the question to <code>${id}</code> (${esc(n.name)}), owned by ${esc(E.onto.meta.domains[n.domain].steward)}. Definition source: ${sourceLine(n)}.`;
 
   if (plan.intent === "define" || plan.intent === "value") {
@@ -106,7 +107,7 @@ function answer(plan) {
     const p = [...ex.variance.products].sort((x, y) => x.rate - y.rate).slice(0, 2), mix = [...ex.variance.products].sort((x, y) => x.mix - y.mix)[0];
     text.push(`Within loans, ${p.map(x => `${x.name} (${x.benchmark === "FIXED" ? "fixed rate" : x.benchmark + "-linked"}) yields went from ${(x.from * 100).toFixed(2)}% to ${(x.to * 100).toFixed(2)}%`).join(" and ")}.`);
     if (mix.mix < -1e-4) text.push(`${mix.name}, a high-yield book, fell from ${(mix.shareFrom * 100).toFixed(1)}% to ${(mix.shareTo * 100).toFixed(1)}% of loans, which cost another ${contrib(id, mix.mix).slice(1)}.`);
-    ev.push(section("Exact drivers: rate and mix effects", waterfall(id, rows.map(r => ({ label: `${esc(r.label)}: ${r.kind === "rate" ? (r.sign > 0 ? "yield" : "cost") : "share of earning assets"}`, sub: `${(r.from * 100).toFixed(2)}% → ${(r.to * 100).toFixed(2)}%`, c: r.contribution })))));
+    ev.push(section("Exact drivers: rate and mix effects", waterfall(id, rows.map(r => ({ label: `${node(r.node) ? `<span class="term" data-tip-node="${r.node}">${esc(r.label)}</span>` : esc(r.label)}: ${r.kind === "rate" ? (r.sign > 0 ? "yield" : "cost") : "share of earning assets"}`, sub: `${(r.from * 100).toFixed(2)}% → ${(r.to * 100).toFixed(2)}%`, c: r.contribution })))));
     ev.push(section("Loans, product by product", waterfall(id, ex.variance.products.map(x => ({ label: esc(x.name), sub: `${x.benchmark} · yield ${(x.from * 100).toFixed(2)}% → ${(x.to * 100).toFixed(2)}% · share ${(x.shareFrom * 100).toFixed(1)}% → ${(x.shareTo * 100).toFixed(1)}%`, c: x.rate + x.mix })))));
     trace.push(`Applied the ontology's <code>nii_variance_method</code> policy: for each asset and liability class, rate effect = prior share × change in rate; mix effect = change in share × new rate. The effects add up exactly to the change.`);
     facts.drivers = rows.slice(0, 6).map(r => ({ driver: `${r.label} ${r.kind}`, from: (r.from * 100).toFixed(2) + "%", to: (r.to * 100).toFixed(2) + "%", effect: contrib(id, r.contribution) }));
@@ -114,11 +115,11 @@ function answer(plan) {
   } else if (ex.drivers.length) {
     const [d1, d2] = ex.drivers;
     text.push(`${name(d1.id)} moved from ${val(d1.id, d1.from)} to ${val(d1.id, d1.to)}, which accounts for ${contrib(id, d1.contribution)} of the change${d2 && Math.abs(d2.contribution) > Math.abs(d1.contribution) * 0.1 ? `; ${name(d2.id)} accounts for ${contrib(id, d2.contribution)}` : ""}.`);
-    ev.push(section("Exact drivers: the formula's inputs", `<div class="formula">${esc(n.name)} = ${esc(formulaText(n))}</div>` + waterfall(id, ex.drivers.map(r => ({ label: esc(name(r.id)), sub: `${val(r.id, r.from)} → ${val(r.id, r.to)}`, c: r.contribution })))));
+    ev.push(section("Exact drivers: the formula's inputs", `<div class="formula">${esc(n.name)} = ${esc(formulaText(n))}</div>` + waterfall(id, ex.drivers.map(r => ({ label: term(r.id), sub: `${val(r.id, r.from)} → ${val(r.id, r.to)}`, c: r.contribution })))));
     facts.drivers = ex.drivers.map(r => ({ driver: name(r.id), from: val(r.id, r.from), to: val(r.id, r.to), effect: contrib(id, r.contribution) }));
     if (ex.drill?.drivers.length) {
       const top = ex.drivers.find(r => r.id === ex.drill.id), total = ex.drill.drivers.reduce((s, r) => s + r.contribution, 0) || 1;
-      ev.push(section(`Inside ${esc(name(ex.drill.id))}`, waterfall(id, ex.drill.drivers.map(r => ({ label: esc(name(r.id)), sub: `${val(r.id, r.from)} → ${val(r.id, r.to)}`, c: top.contribution * r.contribution / total })))));
+      ev.push(section(`Inside ${esc(name(ex.drill.id))}`, waterfall(id, ex.drill.drivers.map(r => ({ label: term(r.id), sub: `${val(r.id, r.from)} → ${val(r.id, r.to)}`, c: top.contribution * r.contribution / total })))));
       facts.inside_top_driver = ex.drill.drivers.slice(0, 4).map(r => ({ driver: name(r.id), from: val(r.id, r.from), to: val(r.id, r.to) }));
     }
     trace.push(`Changed each input of <code>${esc(n.formula)}</code> from its ${A.key} value to its ${B.key} value, one at a time. The interaction between inputs is spread in proportion, so the effects add up to the change.`);
@@ -174,17 +175,17 @@ const paintEvidence = () => { const el = $("#evidence"); if (el) el.innerHTML = 
 export function renderAsk(el) {
   const S = ctx.state, E = ctx.E, A = S.compare === "yoy" ? E.yearAgo : E.previous, limited = Object.fromEntries(E.limits(E.latest.idx).map(l => [l.metric, l]));
   el.innerHTML = `
-    <div class="panel"><header><h3>Scorecard, ${E.latest.key}</h3><span class="sub">click a tile to ask why it moved</span>
+    <div class="panel"><header><h3>Scorecard, ${E.latest.key} ${tip("Eight headline metrics for the latest quarter, compared with the previous quarter or a year ago. A chip shows the RBI limit where one applies.")}</h3><span class="sub">click a tile to ask why it moved</span>
         <div class="tabs" data-tabs="compare" style="margin-left:auto"><button data-v="qoq" aria-pressed="${S.compare === "qoq"}">vs last quarter</button><button data-v="yoy" aria-pressed="${S.compare === "yoy"}">vs last year</button></div></header>
       <div class="body"><div class="score">${SCORE.map(id => { const v = E.value(id, E.latest.idx), d = v - E.value(id, A.idx), l = limited[id];
-        return `<button class="tile" data-q="Why did ${esc(name(id))} change ${S.compare === "yoy" ? "over the last year" : "this quarter"}?"><span class="k">${SHORT[id]}</span><span class="v num">${val(id, v)}</span>
+        return `<button class="tile" data-q="Why did ${esc(name(id))} change ${S.compare === "yoy" ? "over the last year" : "this quarter"}?"><span class="k">${SHORT[id]} ${tipNode(id, false)}</span><span class="v num">${val(id, v)}</span>
           <span class="d num ${tone(id, d)}">${delta(id, d)}</span><span class="b">${l ? `<span class="chip ${l.status}">RBI ${esc(l.operator)} ${val(id, l.threshold)}</span>` : `<span class="muted">${esc(name(id))}</span>`}</span></button>`; }).join("")}</div></div></div>
     <div class="cols half">
-      <div class="panel"><header><h3>Ask the graph</h3><span class="sub">${ai.ready ? `Gemini on (${esc(ai.model)})` : "built-in engine · add a Gemini key in Settings for free-text questions"}</span>
+      <div class="panel"><header><h3>Ask the graph ${tip("Questions are answered by walking the ontology: the formula tree first, then the causal links. Every number in an answer is computed, never written by the AI.")}</h3><span class="sub">${ai.ready ? `Gemini on (${esc(ai.model)})` : "built-in engine · add a Gemini key in Settings for free-text questions"}</span>
           <button id="newChat" style="margin-left:auto;padding:4px 10px">New chat</button></header>
         <div class="chat" id="chat"></div>
         <form class="askbox" id="askForm"><input id="askInput" placeholder="Ask about the bank's performance…" aria-label="Your question" autocomplete="off"><button class="primary">Ask</button></form></div>
-      <div class="panel"><header><h3>Evidence</h3><span class="sub">computed from the ontology's formulas</span></header><div class="body" id="evidence"></div></div>
+      <div class="panel"><header><h3>Evidence ${tip("How the answer was reached: exact drivers that add up to the change, a split by product, causes tested against the data, and the reasoning trace.")}</h3><span class="sub">computed from the ontology's formulas</span></header><div class="body" id="evidence"></div></div>
     </div>`;
   paintChat(); paintEvidence();
   el.onclick = e => { const b = e.target.closest("[data-q]"); if (b) ask(b.dataset.q); if (e.target.closest("#newChat")) { S.chat = []; S.evidence = ""; paintChat(); paintEvidence(); } };
