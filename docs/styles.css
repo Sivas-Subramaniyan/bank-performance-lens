@@ -7,8 +7,8 @@
   --policy: #854700; --policy-soft: #fbecd2;
   --good: #17663a; --good-soft: #dff2e6; --warn: #755100; --warn-soft: #fbf0cf;
   --bad: #962722; --bad-soft: #fbe3e0;
-  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --display: "IBM Plex Sans Condensed", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   color-scheme: light;
 }
