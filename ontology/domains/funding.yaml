@@ -1,0 +1,367 @@
+domain: funding
+nodes:
+  # ---------- Layer 1: concepts ----------
+  - id: deposit_account
+    name: Deposit Account
+    kind: entity
+    definition: >-
+      An account in which a Customer places money with the bank, repayable on demand or
+      after a fixed term. It is a liability of the bank.
+    fibo: fibo-fbc-pas-caa:DepositAccount
+    bian: CurrentAccount
+    binds: FACT_DEPOSIT_POSITION
+    source: {ref: practice, verified: unverified}
+
+  - id: deposit_type
+    name: Deposit Type
+    kind: dimension
+    definition: "Whether a Deposit Account is a Current Account, a Savings Account or a Term Deposit."
+    binds: FACT_DEPOSIT_POSITION.DEPOSIT_TYPE
+    source: {ref: harmonised, para: "items 54-55", verified: rbi_text}
+
+  - id: casa
+    name: CASA
+    kind: term
+    definition: >-
+      Current Account and Savings Account deposits taken together. They are repayable on
+      demand and pay little or no interest, so they are the bank's cheapest funding.
+    synonyms: [Current and Savings Deposits, Low-cost Deposits, Demand and Savings Deposits]
+    source: {ref: practice, verified: unverified}
+
+  - id: term_deposit
+    name: Term Deposit
+    kind: term
+    definition: >-
+      A deposit placed for a fixed period at a contracted interest rate. It reprices only
+      when it matures, which is why deposit costs lag changes in the Repo Rate.
+    synonyms: [Fixed Deposit, FD, Time Deposit]
+    fibo: fibo-fbc-pas-caa:TimeDepositAccount
+    bian: TermDeposit
+    source: {ref: practice, verified: unverified}
+
+  - id: bulk_deposit
+    name: Bulk Deposit
+    kind: term
+    definition: >-
+      A single rupee term deposit above the size RBI sets for the bank category. Bulk
+      deposits are rate-sensitive wholesale funding and carry higher LCR run-off.
+    synonyms: [Wholesale Deposit]
+    source: {ref: practice, verified: unverified}
+
+  - id: insured_deposit
+    name: Insured Deposit
+    kind: term
+    definition: >-
+      The part of a depositor's balance covered by DICGC deposit insurance: up to Rs 5 lakh
+      per depositor per bank, principal and interest together.
+    synonyms: [DICGC Cover]
+    source: {ref: dicgc, verified: secondary}
+
+  - id: depositor_category
+    name: Depositor Category
+    kind: dimension
+    definition: "Whether the depositor is retail (individuals and small business) or wholesale (corporates, financial institutions, government)."
+    binds: FACT_DEPOSIT_POSITION.DEPOSITOR_CATEGORY
+    source: {ref: practice, verified: unverified}
+
+  # ---------- Layer 2: atomic ----------
+  - id: current_account_deposits
+    name: Current Account Deposits
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Closing balance of all Current Account deposits at the Reporting Month End.
+    synonyms: [CA Deposits, Demand Deposits]
+    measures: deposit_account
+    dims: [customer_segment, geography, depositor_category]
+    source: {ref: harmonised, para: "item 54", verified: rbi_text}
+
+  - id: savings_deposits
+    name: Savings Deposits
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Closing balance of all Savings Account deposits at the Reporting Month End.
+    synonyms: [SA Deposits, Savings Bank Deposits]
+    measures: deposit_account
+    dims: [customer_segment, geography, depositor_category]
+    source: {ref: harmonised, para: "item 55", verified: rbi_text}
+
+  - id: term_deposits
+    name: Term Deposits
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Closing balance of all Term Deposits at the Reporting Month End.
+    synonyms: [Fixed Deposits, Time Deposits]
+    measures: deposit_account
+    dims: [customer_segment, geography, depositor_category]
+    source: {ref: practice, verified: unverified}
+
+  - id: deposits_year_ago
+    name: Total Deposits a Year Ago
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Total Deposits at the same month end one year earlier.
+    measures: deposit_account
+    source: {ref: practice, verified: unverified}
+
+  - id: retail_deposits
+    name: Retail Deposits
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Closing deposits from retail depositors (individuals and small business customers).
+    measures: deposit_account
+    source: {ref: practice, verified: unverified}
+
+  - id: insured_deposits
+    name: Insured Deposits
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Sum of balances covered by DICGC insurance (each depositor capped at the Insured Deposit limit).
+    measures: deposit_account
+    source: {ref: dicgc, verified: secondary}
+
+  - id: top20_depositor_amount
+    name: Top 20 Depositor Balances
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Closing deposits of the twenty largest depositors.
+    measures: deposit_account
+    source: {ref: practice, verified: unverified}
+
+  - id: borrowings
+    name: Borrowings
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: "Closing borrowings from RBI, other banks, institutions and bond markets (excluding deposits)."
+    synonyms: [Wholesale Borrowings]
+    source: {ref: practice, verified: unverified}
+
+  - id: avg_deposits
+    name: Average Deposits
+    kind: metric
+    tier: L2
+    nature: average
+    unit: inr_crore
+    definition: Daily average of Total Deposits over the period.
+    measures: deposit_account
+    source: {ref: practice, verified: unverified}
+
+  - id: avg_borrowings
+    name: Average Borrowings
+    kind: metric
+    tier: L2
+    nature: average
+    unit: inr_crore
+    definition: Daily average of Borrowings over the period.
+    source: {ref: practice, verified: unverified}
+
+  - id: interest_expense_deposits
+    name: Interest Expense on Deposits
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Interest paid or accrued to depositors in the period.
+    measures: deposit_account
+    source: {ref: practice, verified: unverified}
+
+  - id: interest_expense_borrowings
+    name: Interest Expense on Borrowings
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Interest paid or accrued on Borrowings in the period.
+    source: {ref: practice, verified: unverified}
+
+  # ---------- Layer 2: derived ----------
+  - id: casa_deposits
+    name: CASA Deposits
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    formula: current_account_deposits + savings_deposits
+    definition: Closing Current Account Deposits plus Savings Deposits.
+    measures: deposit_account
+    source: {ref: practice, verified: unverified}
+
+  - id: total_deposits
+    name: Total Deposits
+    kind: metric
+    tier: L1
+    nature: stock
+    unit: inr_crore
+    direction: higher_is_better
+    formula: current_account_deposits + savings_deposits + term_deposits
+    definition: >-
+      Closing balance of all customer deposits at the Reporting Month End. A month-end
+      balance: never sum it across dates.
+    synonyms: [Deposits, Deposit Base]
+    measures: deposit_account
+    dims: [customer_segment, geography, deposit_type, depositor_category]
+    source: {ref: practice, verified: unverified}
+
+  - id: casa_ratio
+    name: CASA Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: casa_deposits / total_deposits
+    definition: >-
+      CASA Deposits as a share of Total Deposits. A higher ratio means cheaper funding.
+      Banks report it on closing balances; some also quote it on daily averages.
+    synonyms: [CASA %, Low-cost Deposit Ratio]
+    source: {ref: practice, verified: unverified}
+
+  - id: cd_ratio
+    name: Credit-Deposit Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: target_range
+    formula: gross_advances / total_deposits
+    definition: >-
+      Gross Advances divided by Total Deposits. It shows how much of the deposit base is
+      lent out. A high ratio signals funding pressure; a low one signals idle funds.
+    synonyms: [CD Ratio, Loan-to-Deposit Ratio, LDR, C-D Ratio]
+    equivalents:
+      - {framework: EBA, concept: Loan-to-deposit ratio, match: differs, why: "EU version uses loans to households and non-financial corporates over their deposits"}
+      - {framework: UBPR, concept: Net loans and leases to deposits, match: differs, why: US version uses net loans (after allowance)}
+    source: {ref: practice, verified: unverified}
+
+  - id: deposit_growth
+    name: Deposit Growth
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: total_deposits / deposits_year_ago - 1
+    definition: Year-on-year growth in Total Deposits.
+    synonyms: [Deposit Growth YoY]
+    source: {ref: practice, verified: unverified}
+
+  - id: retail_deposit_share
+    name: Retail Deposit Share
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: retail_deposits / total_deposits
+    definition: Share of Total Deposits that comes from retail depositors. Retail deposits are stickier and carry lower LCR run-off.
+    source: {ref: practice, verified: unverified}
+
+  - id: insured_deposit_share
+    name: Insured Deposit Share
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: insured_deposits / total_deposits
+    definition: Share of Total Deposits covered by DICGC insurance. Uninsured deposits are the first to leave in a run.
+    source: {ref: practice, verified: unverified}
+
+  - id: top20_depositor_concentration
+    name: Top 20 Depositor Concentration
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: top20_depositor_amount / total_deposits
+    definition: Deposits of the twenty largest depositors as a share of Total Deposits. Disclosed in the annual report.
+    source: {ref: practice, verified: unverified}
+
+  - id: interest_expense
+    name: Interest Expense
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    formula: interest_expense_deposits + interest_expense_borrowings
+    definition: Total interest expended on deposits and borrowings in the period.
+    synonyms: [Interest Expended]
+    source: {ref: practice, verified: unverified}
+
+  - id: avg_interest_bearing_liabilities
+    name: Average Interest-Bearing Liabilities
+    kind: metric
+    tier: L2
+    nature: average
+    unit: inr_crore
+    formula: avg_deposits + avg_borrowings
+    definition: Average Deposits plus Average Borrowings.
+    source: {ref: practice, verified: unverified}
+
+  - id: cost_of_deposits
+    name: Cost of Deposits
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: annualise(interest_expense_deposits) / avg_deposits
+    definition: Annualised Interest Expense on Deposits divided by Average Deposits.
+    synonyms: [CoD, Deposit Cost]
+    source: {ref: practice, verified: unverified}
+
+  - id: cost_of_funds
+    name: Cost of Funds
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: annualise(interest_expense) / avg_interest_bearing_liabilities
+    definition: Annualised Interest Expense divided by Average Interest-Bearing Liabilities.
+    synonyms: [CoF, Funding Cost]
+    source: {ref: practice, verified: unverified}
+
+  - id: deposit_beta
+    name: Deposit Beta
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: number
+    direction: lower_is_better
+    definition: >-
+      Change in Cost of Deposits divided by the change in the Repo Rate over a rate cycle.
+      It is estimated by the ALM model, not computed from a single period.
+    synonyms: [Deposit Pass-through]
+    source: {ref: practice, verified: unverified}
+
+edges:
+  - {from: deposit_type, to: deposit_account, type: CLASSIFIES}
+  - {from: depositor_category, to: deposit_account, type: CLASSIFIES}
+  - {from: casa, to: casa_deposits, type: DERIVES}
+  - {from: term_deposit, to: term_deposits, type: DERIVES}
+  - {from: insured_deposit, to: insured_deposits, type: DERIVES}
+  - {from: casa_ratio, to: cost_of_deposits, type: INFLUENCES, sign: "-", lag_months: "0",
+     mechanism: A larger share of low-cost current and savings balances lowers the blended deposit rate., evidence: hypothesis}
+  - {from: cd_ratio, to: cost_of_deposits, type: INFLUENCES, sign: "+", lag_months: "3-6",
+     mechanism: A stretched credit-deposit ratio forces the bank to bid up term and bulk deposit rates., evidence: hypothesis}
+  - {from: deposit_beta, to: cost_of_deposits, type: INFLUENCES, sign: "+", lag_months: "3-12",
+     mechanism: Beta sets how much of a Repo Rate change reaches depositors., evidence: hypothesis}
+  - {from: bulk_deposit, to: lcr, type: INFLUENCES, sign: "-", lag_months: "0",
+     mechanism: Wholesale deposits carry higher run-off factors and raise net cash outflows., evidence: hypothesis}

@@ -1,0 +1,282 @@
+<meta charset="utf-8">
+<title>Bank Performance Ontology</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a working tool. Header with the four-layer stack, then a two-pane browser:
+   searchable node list on the left, one node's definition and driver tree on the right. */
+:root {
+  --bg: #f3f6f6; --surface: #ffffff; --sunk: #e9eeee; --line: #d5dddd;
+  --ink: #14262a; --muted: #4c5d61;
+  --accent: #0b6e70; --accent-soft: #dcefee;
+  --policy: #854700; --policy-soft: #fbecd2;
+  --good: #17663a; --good-soft: #dff2e6; --warn: #755100; --warn-soft: #fbf0cf;
+  --bad: #962722; --bad-soft: #fbe3e0;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1a1c; --surface: #17262a; --sunk: #0b1416; --line: #2b3d41;
+  --ink: #e6efef; --muted: #9bb0b3;
+  --accent: #5fc9c6; --accent-soft: #173a3b;
+  --policy: #e7b05c; --policy-soft: #3a2c12;
+  --good: #6fd197; --good-soft: #153424; --warn: #e3c165; --warn-soft: #382e10;
+  --bad: #f08d84; --bad-soft: #3d1c19; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1a1c; --surface: #17262a; --sunk: #0b1416; --line: #2b3d41;
+  --ink: #e6efef; --muted: #9bb0b3;
+  --accent: #5fc9c6; --accent-soft: #173a3b;
+  --policy: #e7b05c; --policy-soft: #3a2c12;
+  --good: #6fd197; --good-soft: #153424; --warn: #e3c165; --warn-soft: #382e10;
+  --bad: #f08d84; --bad-soft: #3d1c19; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 14px/1.55 var(--body);
+  padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; line-height: 1.2 }
+h1 { font-size: 26px; font-weight: 600 }
+h2 { font-size: 22px; font-weight: 600 }
+h3 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+p { margin: 0 }
+a { color: var(--accent) }
+button { font: inherit; color: inherit; cursor: pointer }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.muted { color: var(--muted) }
+.mono { font-family: var(--mono); font-size: 12.5px }
+.num { font-variant-numeric: tabular-nums }
+
+header { display: flex; flex-direction: column; gap: 6px }
+header p { max-width: 68ch; color: var(--muted) }
+
+.layers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
+.layer { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0 }
+.layer b { font-family: var(--display); font-size: 15px; font-weight: 600 }
+.layer .n { font-family: var(--display); font-size: 22px; font-weight: 600; color: var(--accent) }
+.layer small { color: var(--muted); font-size: 12.5px }
+.layer details { font-size: 12.5px; margin-top: 4px }
+.layer summary { cursor: pointer; color: var(--accent) }
+.layer ul { margin: 6px 0 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px }
+
+.status { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted) }
+.status span { display: inline-flex; align-items: center; gap: 6px }
+
+.panes { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start }
+.side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 24px); min-width: 0 }
+.side input, .side select { width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px }
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.list { overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; min-height: 160px }
+.list h3 { position: sticky; top: 0; background: var(--sunk); padding: 6px 12px; border-bottom: 1px solid var(--line) }
+.list button { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 7px 12px }
+.list button:hover { background: var(--sunk) }
+.list button[aria-current="true"] { background: var(--accent-soft); font-weight: 600 }
+.list button span:first-child { min-width: 0; overflow-wrap: anywhere }
+.count { font-size: 12.5px; color: var(--muted) }
+
+.detail { min-width: 0; display: flex; flex-direction: column; gap: 22px }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.titleRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px }
+.def { max-width: 72ch; font-size: 15px }
+.chip { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .03em; padding: 2px 8px; border-radius: 999px; background: var(--sunk); color: var(--muted); white-space: nowrap }
+.chip.tier { background: var(--accent-soft); color: var(--accent) }
+.chip.policy { background: var(--policy-soft); color: var(--policy) }
+.chip.rbi_text, .chip.rule { background: var(--good-soft); color: var(--good) }
+.chip.secondary, .chip.hypothesis { background: var(--warn-soft); color: var(--warn) }
+.chip.unverified { background: var(--bad-soft); color: var(--bad) }
+.formula { font-family: var(--mono); font-size: 13.5px; background: var(--sunk); border-radius: 6px; padding: 10px 12px; overflow-x: auto; white-space: nowrap }
+.sql { font-family: var(--mono); font-size: 12px; background: var(--sunk); border-radius: 6px; padding: 10px 12px; overflow-x: auto; white-space: pre; color: var(--muted) }
+.link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; text-align: left }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0 }
+dt { color: var(--muted) }
+dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
+.section { display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.section > p { max-width: 72ch; color: var(--muted) }
+
+.tree, .tree ul { list-style: none; margin: 0; padding: 0 }
+.tree ul { margin-left: 9px; padding-left: 14px; border-left: 1px solid var(--line) }
+.tree li { padding: 3px 0 }
+.tree summary { cursor: pointer; list-style-position: outside }
+.row { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; vertical-align: top; max-width: 100% }
+.leaf { padding-left: 17px }
+.sign { font-family: var(--mono); font-weight: 500; width: 1.2em; text-align: center; color: var(--muted) }
+.sign.neg { color: var(--bad) }
+.tree .f { font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere }
+
+.cause { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 2px 10px; padding: 10px 0; border-top: 1px solid var(--line) }
+.cause:first-of-type { border-top: 0; padding-top: 0 }
+.cause .s { font-family: var(--mono); font-size: 16px; font-weight: 500; text-align: center }
+.cause .s.pos { color: var(--good) } .cause .s.neg { color: var(--bad) }
+.cause .h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px }
+.cause p { grid-column: 2; color: var(--muted); max-width: 70ch }
+table { border-collapse: collapse; width: 100%; font-size: 13px }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top }
+th { color: var(--muted); font-weight: 500 }
+.scroll { overflow-x: auto }
+.tags { display: flex; flex-wrap: wrap; gap: 6px 14px }
+
+@media (max-width: 820px) {
+  .layers { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .panes { grid-template-columns: minmax(0, 1fr) }
+  .side { position: static; max-height: none }
+  .list { max-height: 42vh }
+}
+@media (max-width: 440px) { .layers { grid-template-columns: minmax(0, 1fr) } dl { grid-template-columns: minmax(0, 1fr) } dt { margin-top: 6px } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Bank Performance Ontology</h1>
+    <p id="lede">Loading…</p>
+  </header>
+
+  <div class="layers" id="layers"></div>
+  <div class="status" id="status"></div>
+
+  <div class="panes">
+    <div class="side">
+      <input id="q" type="search" placeholder="Search name or synonym, e.g. GNPA, CASA, bad loans" aria-label="Search nodes">
+      <div class="filters">
+        <select id="fkind" aria-label="Filter by kind or tier"></select>
+        <select id="fdomain" aria-label="Filter by domain"></select>
+      </div>
+      <div class="count" id="count"></div>
+      <div class="list" id="list"></div>
+    </div>
+    <div class="detail" id="detail"></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let D, byId = {}, incoming = {}, outgoing = {}, current = "nim";
+const TIER = { L0: "Headline", L1: "Driver", L2: "Component", L3: "Operational", X: "External" };
+const VER = { rbi_text: "Read in RBI text", secondary: "Secondary source", unverified: "Not verified", practice: "Market convention" };
+const VERB = { MEASURES: "measures", CLASSIFIES: "classifies", SCOPES: "scopes", IDENTIFIED_BY: "identified by", DECOMPOSES_INTO: "splits by", DERIVES: "defines" };
+
+// Published as an artifact: ontology.json sits beside the page. In the repository it is in docs/data/.
+const load = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+load("ontology.json").catch(() => load("docs/data/ontology.json")).then(init)
+  .catch(e => { $("#lede").textContent = "Could not load ontology.json (" + e.message + "). Run python build.py and publish the file beside this page."; });
+
+function init(data) {
+  D = data;
+  D.nodes.forEach(n => { byId[n.id] = n; incoming[n.id] = []; outgoing[n.id] = []; });
+  D.edges.forEach(e => { outgoing[e.from].push(e); incoming[e.to].push(e); });
+  const s = D.stats, m = D.meta;
+  $("#lede").textContent = `${m.applies_to}. Definitions follow RBI directions where one exists. Amounts are in INR crore; ratios are shown as formulas over named metrics. Version ${m.version}.`;
+  const concepts = s.nodes - s.kinds.metric, causal = (s.edge_types.INFLUENCES || 0) + (s.edge_types.LEADING_INDICATOR_OF || 0);
+  $("#layers").innerHTML = [
+    ["Layer 0", "Physical base", s.tables, "month-end tables in Snowflake", `<details><summary>Tables</summary><ul>${Object.entries(D.tables).map(([t, v]) => `<li><span class="mono">${esc(t)}</span></li>`).join("")}</ul></details>`],
+    ["Layer 1", "Concepts", concepts, "entities, dimensions, RBI terms and policies", ""],
+    ["Layer 2", "Metrics", s.kinds.metric, `${s.tiers.L0} headline, ${s.tiers.L1} driver, ${s.tiers.L2} component, ${s.tiers.L3} operational, ${s.tiers.X} external`, ""],
+    ["Layer 3", "Driver graph", s.edges, `${s.edge_types.DERIVES} formula and definition links, ${causal} causal links, ${s.edge_types.CONSTRAINS} RBI limits`, `<details><summary>Link types</summary><ul>${Object.entries(s.edge_types).map(([k, v]) => `<li>${esc(k)} <span class="num muted">${v}</span></li>`).join("")}</ul></details>`],
+  ].map(([a, b, n, d, extra]) => `<div class="layer"><h3>${a}</h3><b>${b}</b><span class="n num">${n}</span><small>${esc(d)}</small>${extra}</div>`).join("");
+  $("#status").innerHTML = "<span>Definition status:</span>" + ["rbi_text", "secondary", "unverified", "practice"].map(k => `<span><span class="chip ${k}">${VER[k]}</span><span class="num">${s.verified[k] || 0}</span></span>`).join("");
+
+  $("#fkind").innerHTML = `<option value="">All kinds</option><optgroup label="Metrics">` + Object.keys(TIER).map(t => `<option value="tier:${t}">${TIER[t]} metrics</option>`).join("") +
+    `</optgroup><optgroup label="Concepts">` + ["entity", "dimension", "term", "policy"].map(k => `<option value="kind:${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join("") + "</optgroup>";
+  $("#fdomain").innerHTML = `<option value="">All domains</option>` + Object.entries(m.domains).map(([k, d]) => `<option value="${k}">${esc(d.name)}</option>`).join("");
+  ["q", "fkind", "fdomain"].forEach(id => $("#" + id).addEventListener("input", renderList));
+  $("#list").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (b) go(b.dataset.id); });
+  $("#detail").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) { e.preventDefault(); go(b.dataset.id); } });
+  addEventListener("hashchange", route);
+  route();
+}
+
+function route() {
+  const id = location.hash.slice(1).replace(/-/g, "_");
+  current = byId[id] ? id : (byId[current] ? current : "nim");
+  renderList(); renderDetail();
+}
+function go(id) {
+  if (!byId[id]) return;
+  current = id;
+  try { history.replaceState(null, "", "#" + id.replace(/_/g, "-")); } catch (e) { location.hash = id.replace(/_/g, "-"); }
+  renderList(); renderDetail();
+  if (matchMedia("(max-width: 820px)").matches) $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderList() {
+  const q = $("#q").value.trim().toLowerCase(), fk = $("#fkind").value, fd = $("#fdomain").value;
+  const hit = n => (!fd || n.domain === fd) &&
+    (!fk || (fk.startsWith("tier:") ? n.tier === fk.slice(5) : n.kind === fk.slice(5))) &&
+    (!q || [n.name, n.id, ...(n.synonyms || [])].some(t => t.toLowerCase().includes(q)));
+  const rows = D.nodes.filter(hit), order = { L0: 0, L1: 1, L3: 2, X: 3, L2: 4 };
+  $("#count").textContent = `${rows.length} of ${D.nodes.length} nodes`;
+  $("#list").innerHTML = Object.entries(D.meta.domains).map(([k, d]) => {
+    const g = rows.filter(n => n.domain === k).sort((a, b) => (order[a.tier] ?? 5) - (order[b.tier] ?? 5) || a.name.localeCompare(b.name));
+    return g.length ? `<h3>${esc(d.name)}</h3>` + g.map(n => `<button data-id="${n.id}" aria-current="${n.id === current}"><span>${esc(n.name)}</span><span class="chip ${n.kind === "policy" ? "policy" : n.tier ? "tier" : ""}">${n.tier ? TIER[n.tier] : n.kind}</span></button>`).join("") : "";
+  }).join("") || `<p class="muted" style="padding:12px">No node matches. Clear the search or the filters.</p>`;
+}
+
+const link = id => `<button class="link" data-id="${id}">${esc(byId[id].name)}</button>`;
+const fmt = (e, n) => n.unit === "percent" ? (+(e.threshold * 100).toFixed(2)) + "%" : e.threshold;
+
+function tree(id, sign, depth, path) {
+  const n = byId[id], kids = incoming[id].filter(e => e.type === "DERIVES" && e.origin === "formula");
+  const head = `<span class="row"><span class="sign ${sign === "-" ? "neg" : ""}">${depth ? (sign === "-" ? "−" : "+") : ""}</span>${link(id)}<span class="chip ${n.tier ? "tier" : ""}">${TIER[n.tier] || n.kind}</span>` +
+    `<span class="f">${n.formula ? "= " + esc(n.formula) : esc(n.representation ? n.representation.sql : "")}</span></span>`;
+  if (!kids.length || path.includes(id)) return `<li class="leaf">${head}</li>`;
+  return `<li><details ${depth < 2 ? "open" : ""}><summary>${head}</summary><ul>${kids.map(e => tree(e.from, e.sign, depth + 1, path.concat(id))).join("")}</ul></details></li>`;
+}
+function treeNodes(id, acc = new Map(), depth = 0) {
+  if (acc.has(id)) return acc;
+  acc.set(id, depth);
+  incoming[id].filter(e => e.type === "DERIVES" && e.origin === "formula").forEach(e => treeNodes(e.from, acc, depth + 1));
+  return acc;
+}
+function causeRow(e) {
+  const lead = e.type === "LEADING_INDICATOR_OF";
+  const s = lead ? "⇢" : e.sign === "-" ? "−" : e.sign === "+" ? "+" : "±";
+  return `<div class="cause"><span class="s ${e.sign === "+" ? "pos" : e.sign === "-" ? "neg" : ""}">${s}</span><div class="h">${link(e.from)}<span class="muted">${lead ? "moves before" : "→"}</span>${link(e.to)}` +
+    `<span class="chip">${lead ? "leads by " + esc(e.lead_months) + " months" : "lag " + esc(e.lag_months) + (/\d$/.test(e.lag_months) ? " months" : "")}</span>` +
+    (e.evidence ? `<span class="chip ${esc(e.evidence)}">${e.evidence === "rule" ? "follows from a rule" : "hypothesis to test"}</span>` : "") + `</div>` +
+    (e.mechanism ? `<p>${esc(e.mechanism)}</p>` : "") + `</div>`;
+}
+
+function renderDetail() {
+  const n = byId[current], dom = D.meta.domains[n.domain], src = n.source, out = [];
+  const formula = n.formula ? n.formula.replace(/[a-z_][a-z0-9_]*/g, t => byId[t] ? `<button class="link mono" data-id="${t}">${t}</button>` : t) : "";
+  const facts = [
+    ["Domain", `${esc(dom.name)} <span class="muted">· steward: ${esc(dom.steward)}</span>`],
+    n.synonyms && ["Also called", esc(n.synonyms.join(", "))],
+    n.unit && ["Unit", esc({ inr_crore: "INR crore", percent: "Ratio (shown as %)", number: "Number", count: "Count", inr: "Rupees", bps: "Basis points", days: "Days", crore_shares: "Crore shares" }[n.unit] || n.unit) + (n.direction ? ` <span class="muted">· ${esc(n.direction.replace(/_/g, " "))}</span>` : "")],
+    n.additivity && ["Adds up?", esc({ additive: "Yes, across time and dimensions", semi_additive: "Across dimensions only. Never sum across dates.", non_additive: "No. Recompute from its inputs." }[n.additivity])],
+    n.dims && ["Slice by", n.dims.map(link).join(", ")],
+    n.audience && ["Audience", esc(n.audience.join(", "))],
+    ["Source", (src.url ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.document)}</a>` : esc(src.document)) + (src.para ? ` <span class="muted">· para ${esc(src.para)}</span>` : "") + (src.authority === "RBI" ? ` <span class="muted">· as of ${esc(src.as_of)}</span>` : "")],
+    n.fibo_iri && ["FIBO class", `<a href="${esc(n.fibo_iri)}" target="_blank" rel="noopener" class="mono">${esc(n.fibo)}</a>`],
+    n.bian && ["BIAN service domain", esc(n.bian.replace(/([a-z])([A-Z])/g, "$1 $2"))],
+    n.binds && ["Bound to", `<span class="mono">${esc(n.binds)}</span>`],
+  ].filter(Boolean);
+  out.push(`<div class="card"><div class="titleRow"><h2>${esc(n.name)}</h2><span class="chip ${n.kind === "policy" ? "policy" : ""}">${esc(n.kind)}</span>${n.tier ? `<span class="chip tier">${n.tier} ${TIER[n.tier]}</span>` : ""}<span class="chip ${src.verified}">${VER[src.verified]}</span></div>` +
+    `<p class="def">${esc(n.definition)}</p>` + (formula ? `<div class="formula">${esc(n.id)} = ${formula}</div>` : "") +
+    `<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div>`);
+
+  const limits = incoming[n.id].filter(e => e.type === "CONSTRAINS");
+  if (limits.length) out.push(`<div class="section"><h3>RBI limits on this metric</h3><div class="tags">${limits.map(e => `<span>${link(e.from)} <span class="chip policy num">${esc(e.operator)} ${fmt(e, n)}</span></span>`).join("")}</div></div>`);
+  const sets = outgoing[n.id].filter(e => e.type === "CONSTRAINS");
+  if (sets.length) out.push(`<div class="section"><h3>Limits this policy sets</h3><div class="tags">${sets.map(e => `<span>${link(e.to)} <span class="chip policy num">${esc(e.operator)} ${fmt(e, byId[e.to])}</span></span>`).join("")}</div></div>`);
+
+  if (n.kind === "metric") {
+    const members = treeNodes(n.id);
+    if (n.formula) out.push(`<div class="section"><h3>Why did this move? Step 1: exact drivers</h3><p>The formula tree. Compare each input over the same two periods; the change is fully explained by these. A red minus means the input lowers the metric.</p><ul class="tree">${tree(n.id, "+", 0, [])}</ul></div>`);
+    const causes = [];
+    members.forEach((depth, id) => incoming[id].filter(e => e.type === "INFLUENCES" || e.type === "LEADING_INDICATOR_OF").forEach(e => causes.push([depth, e])));
+    causes.sort((a, b) => a[0] - b[0] || (a[1].evidence === "rule" ? -1 : 1));
+    if (causes.length) out.push(`<div class="section"><h3>${n.formula ? "Step 2: causes to test" : "What moves this"} <span class="num">(${causes.length})</span></h3><p>Links that are not formulas. Each acts on this metric or on one of its inputs, with a direction and a time lag. Most are hypotheses until measured on the bank's own data.</p><div class="card">${causes.map(c => causeRow(c[1])).join("")}</div></div>`);
+    const feeds = outgoing[n.id].filter(e => e.type === "DERIVES"), acts = outgoing[n.id].filter(e => e.type === "INFLUENCES" || e.type === "LEADING_INDICATOR_OF");
+    if (feeds.length || acts.length) out.push(`<div class="section"><h3>What this affects</h3>` + (feeds.length ? `<div class="tags"><span class="muted">Input to:</span>${feeds.map(e => `<span>${link(e.to)}</span>`).join("")}</div>` : "") + (acts.length ? `<div class="card">${acts.map(causeRow).join("")}</div>` : "") + `</div>`);
+  }
+
+  const rel = [...outgoing[n.id].map(e => [e, e.to, VERB[e.type]]), ...incoming[n.id].map(e => [e, e.from, VERB[e.type] && VERB[e.type] + " (from)"])]
+    .filter(([e, , v]) => v && !(e.type === "DERIVES" && (n.kind === "metric" ? e.origin === "formula" : false)) && !(n.kind === "metric" && e.type === "DERIVES" && e.from === n.id));
+  if (rel.length) out.push(`<div class="section"><h3>Related concepts</h3><div class="tags">${rel.map(([e, other]) => `<span><span class="muted">${e.from === n.id ? VERB[e.type] : (e.type === "DERIVES" ? "defined by" : e.type === "MEASURES" ? "measured by" : e.type === "CLASSIFIES" ? "classified by" : e.type === "SCOPES" ? "scoped by" : e.type === "DECOMPOSES_INTO" ? "splits" : "identifies")}</span> ${link(other)}</span>`).join("")}</div></div>`);
+
+  if (n.equivalents) out.push(`<div class="section"><h3>Same idea in other frameworks</h3><div class="scroll"><table><tr><th>Framework</th><th>Their concept</th><th>Match</th><th>Difference</th></tr>${n.equivalents.map(q => `<tr><td>${esc(q.framework)}</td><td>${esc(q.concept)}</td><td><span class="chip ${q.match === "same" ? "rbi_text" : "secondary"}">${esc(q.match)}</span></td><td>${esc(q.why)}</td></tr>`).join("")}</table></div></div>`);
+  if (n.representation) out.push(`<div class="section"><h3>How Snowflake computes it</h3><p>Semantic View metric <span class="mono">${esc(n.representation.metric)}</span> in <span class="mono">${esc(n.representation.semantic_view)}</span>. Not yet run in Snowflake.</p><div class="sql">${esc(n.representation.sql)}</div></div>`);
+  $("#detail").innerHTML = out.join("");
+}
+</script>

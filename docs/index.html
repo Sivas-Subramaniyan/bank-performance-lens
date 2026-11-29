@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance Lens</title>
+<meta name="description" content="A guided walkthrough of a bank performance ontology: from messy source systems to answers that show their working. Synthetic data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><span><b>Performance</b>Lens</span><span class="bank" title="Every figure in this app is generated. No real bank's data is used.">Udaya Bank · synthetic data</span></div>
+  <nav class="steps" id="steps" aria-label="Walkthrough steps"></nav>
+  <div class="tools">
+    <button id="notesBtn" aria-pressed="false" title="Show or hide the talk track for this step">Presenter notes</button>
+    <button id="settingsBtn" title="Gemini API key for free-text questions">Settings</button>
+  </div>
+</header>
+
+<div class="stepbar">
+  <span class="stepno" id="stepno"></span>
+  <h1 id="headline"></h1>
+  <div class="nav"><button id="back">← Back</button><button id="next" class="primary"></button></div>
+</div>
+<aside class="notes" id="notes" hidden></aside>
+
+<main id="view"><p class="loading">Loading the ontology and the synthetic bank…</p></main>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <form method="dialog" id="settingsForm">
+    <h2 id="setTitle">Settings</h2>
+    <p>Questions work without a key: the built-in engine answers the suggested questions and simple ones you type.</p>
+    <p>Add a Gemini API key to ask anything in your own words. Gemini reads the question and writes the summary. <b>Every number still comes from the engine.</b></p>
+    <label for="geminiKey">Gemini API key</label>
+    <div class="row"><input id="geminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key"><button type="button" id="checkKey">Check key</button></div>
+    <label for="geminiModel">Model</label>
+    <select id="geminiModel" disabled><option value="">Check the key to list models</option></select>
+    <p class="status" id="keyStatus" role="status"></p>
+    <p class="fine">The key is stored only in this browser and sent only to Google's Gemini API. Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+    <div class="row end"><button type="button" id="clearKey">Remove key</button><button type="button" id="closeSettings">Close</button><button type="button" id="saveKey" class="primary">Save</button></div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

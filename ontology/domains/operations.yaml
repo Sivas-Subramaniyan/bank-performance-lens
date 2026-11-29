@@ -1,0 +1,252 @@
+domain: operations
+nodes:
+  # ---------- Layer 1: concepts ----------
+  - id: branch
+    name: Branch
+    kind: entity
+    definition: A physical banking outlet where accounts are booked. Every loan and deposit belongs to one Branch.
+    synonyms: [Banking Outlet]
+    fibo: fibo-be-le-fbo:Branch
+    bian: BranchLocationManagement
+    binds: DIM_BRANCH
+    source: {ref: practice, verified: unverified}
+
+  - id: channel
+    name: Channel
+    kind: dimension
+    definition: "How a transaction or service request reaches the bank: branch, ATM, internet banking, mobile banking, UPI, contact centre."
+    bian: ChannelActivityAnalysis
+    binds: FACT_OPERATIONS.CHANNEL
+    source: {ref: practice, verified: unverified}
+
+  - id: complaint
+    name: Complaint
+    kind: term
+    definition: >-
+      An expression of dissatisfaction by a Customer that needs a response. Unresolved
+      complaints can be escalated to the RBI Ombudsman; banks disclose complaint counts in
+      the annual report.
+    synonyms: [Customer Grievance]
+    bian: CustomerCaseManagement
+    source: {ref: practice, verified: unverified}
+
+  - id: fraud
+    name: Fraud
+    kind: term
+    definition: >-
+      A loss event classified as fraud under RBI's fraud risk management directions. Banks
+      must report frauds to RBI and provide for the full loss.
+    bian: FraudResolution
+    source: {ref: practice, verified: unverified}
+
+  # ---------- Layer 2: atomic ----------
+  - id: total_transactions
+    name: Financial Transactions
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: count
+    definition: Number of customer-initiated financial transactions in the period, across all Channels.
+    dims: [channel]
+    bian: ChannelActivityAnalysis
+    source: {ref: practice, verified: unverified}
+
+  - id: digital_transactions
+    name: Digital Transactions
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: count
+    definition: Financial Transactions made through internet banking, mobile banking or UPI.
+    bian: ChannelActivityAnalysis
+    source: {ref: practice, verified: unverified}
+
+  - id: accounts_count
+    name: Customer Accounts
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: count
+    definition: Number of open deposit and loan accounts at the Reporting Month End.
+    source: {ref: practice, verified: unverified}
+
+  - id: employees_count
+    name: Employees
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: count
+    definition: Number of employees on the rolls at the Reporting Month End.
+    synonyms: [Headcount]
+    source: {ref: practice, verified: unverified}
+
+  - id: branches_count
+    name: Branches
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: count
+    definition: Number of Branches open at the Reporting Month End.
+    measures: branch
+    source: {ref: practice, verified: unverified}
+
+  - id: complaints_received
+    name: Complaints Received
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: count
+    definition: Number of Complaints received in the period.
+    dims: [channel]
+    bian: CustomerCaseManagement
+    source: {ref: practice, verified: unverified}
+
+  - id: fraud_loss_amount
+    name: Fraud Loss
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Amount involved in Frauds detected in the period, net of recoveries.
+    bian: FraudResolution
+    source: {ref: practice, verified: unverified}
+
+  - id: loans_sanctioned_count
+    name: Loans Sanctioned
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: count
+    definition: Number of loan applications sanctioned in the period.
+    dims: [product]
+    bian: Underwriting
+    source: {ref: practice, verified: unverified}
+
+  - id: loan_tat_days_total
+    name: Total Loan Turnaround Days
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: days
+    definition: Sum, over Loans Sanctioned in the period, of the days from complete application to sanction.
+    bian: Underwriting
+    source: {ref: practice, verified: unverified}
+
+  # ---------- Layer 2: operational metrics ----------
+  - id: digital_transaction_share
+    name: Digital Transaction Share
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: digital_transactions / total_transactions
+    definition: Share of Financial Transactions made through digital Channels.
+    synonyms: [Digital Adoption, Digital Share]
+    bian: ChannelActivityAnalysis
+    source: {ref: practice, verified: unverified}
+
+  - id: avg_loan_tat
+    name: Average Loan Turnaround Time
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: days
+    direction: lower_is_better
+    formula: loan_tat_days_total / loans_sanctioned_count
+    definition: Average days from complete application to sanction.
+    synonyms: [TAT, Loan TAT]
+    bian: Underwriting
+    dims: [product]
+    source: {ref: practice, verified: unverified}
+
+  - id: cost_per_account
+    name: Cost per Account
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: inr_crore
+    direction: lower_is_better
+    formula: annualise(operating_expenses) / accounts_count
+    definition: Annualised Operating Expenses divided by Customer Accounts.
+    synonyms: [Cost to Serve]
+    bian: BusinessUnitManagement
+    source: {ref: practice, verified: unverified}
+
+  - id: business_per_employee
+    name: Business per Employee
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: inr_crore
+    direction: higher_is_better
+    formula: (total_deposits + gross_advances) / employees_count
+    definition: Total Deposits plus Gross Advances, divided by Employees. Disclosed in the annual report.
+    bian: BusinessUnitManagement
+    source: {ref: practice, verified: unverified}
+
+  - id: profit_per_employee
+    name: Profit per Employee
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: inr_crore
+    direction: higher_is_better
+    formula: annualise(pat) / employees_count
+    definition: Annualised Net Profit divided by Employees. Disclosed in the annual report.
+    bian: BusinessUnitManagement
+    source: {ref: practice, verified: unverified}
+
+  - id: business_per_branch
+    name: Business per Branch
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: inr_crore
+    direction: higher_is_better
+    formula: (total_deposits + gross_advances) / branches_count
+    definition: Total Deposits plus Gross Advances, divided by Branches.
+    bian: BranchLocationManagement
+    source: {ref: practice, verified: unverified}
+
+  - id: complaints_per_10k_accounts
+    name: Complaints per 10,000 Accounts
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: number
+    direction: lower_is_better
+    formula: annualise(complaints_received) * 10000 / accounts_count
+    definition: Annualised Complaints Received for every 10,000 Customer Accounts.
+    bian: CustomerCaseManagement
+    source: {ref: practice, verified: unverified}
+
+  - id: fraud_loss_bps
+    name: Fraud Loss Rate
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: bps
+    direction: lower_is_better
+    formula: annualise(fraud_loss_amount) * 10000 / avg_total_assets
+    definition: Annualised Fraud Loss in basis points of Average Total Assets.
+    bian: FraudResolution
+    source: {ref: practice, verified: unverified}
+
+edges:
+  - {from: channel, to: branch, type: CLASSIFIES}
+  - {from: geography, to: branch, type: CLASSIFIES}
+  - {from: complaint, to: complaints_received, type: DERIVES}
+  - {from: fraud, to: fraud_loss_amount, type: DERIVES}
+  - {from: digital_transaction_share, to: cost_to_income, type: INFLUENCES, sign: "-", lag_months: "12-24",
+     mechanism: "Digital transactions cost a fraction of branch transactions, once branch and staff costs adjust.", evidence: hypothesis}
+  - {from: digital_transaction_share, to: lcr, type: INFLUENCES, sign: "-", lag_months: "from 2026-04",
+     mechanism: "Retail deposits enabled for internet or mobile banking carry an extra 2.5% run-off from 1 April 2026.", evidence: rule}
+  - {from: avg_loan_tat, to: advances_growth, type: INFLUENCES, sign: "-", lag_months: "0-3",
+     mechanism: "Slow sanctions lose borrowers to faster lenders.", evidence: hypothesis}
+  - {from: complaints_per_10k_accounts, to: customer_attrition, type: INFLUENCES, sign: "+", lag_months: "3-6",
+     mechanism: "Poor service drives customers to close accounts.", evidence: hypothesis}
+  - {from: business_per_employee, to: cost_to_income, type: INFLUENCES, sign: "-", lag_months: "0",
+     mechanism: "More business per head spreads Staff Cost over more income.", evidence: hypothesis}
+  - {from: fraud_loss_bps, to: provisions_other, type: INFLUENCES, sign: "+", lag_months: "0-12",
+     mechanism: "Frauds must be provided for in full.", evidence: hypothesis}

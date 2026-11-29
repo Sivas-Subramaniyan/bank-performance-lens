@@ -1,0 +1,491 @@
+domain: advances
+nodes:
+  # ---------- Layer 1: concepts ----------
+  - id: loan
+    name: Loan
+    kind: entity
+    definition: >-
+      A credit facility the bank has extended to a Borrower: term loans, cash credit,
+      overdrafts, bills purchased or discounted, and credit card receivables. RBI calls
+      these "advances".
+    synonyms: [Advance, Credit Facility, Loan Account]
+    fibo: fibo-loan-ln-ln:Loan
+    bian: Loan
+    binds: FACT_LOAN_POSITION
+    source: {ref: practice, verified: unverified}
+
+  - id: borrower
+    name: Borrower
+    kind: entity
+    definition: >-
+      The Customer who owes money under a Loan. RBI classifies asset quality borrower-wise:
+      if one facility of a Borrower turns NPA, all of that Borrower's facilities are NPA.
+    synonyms: [Obligor]
+    fibo: fibo-fbc-dae-dbt:Borrower
+    binds: FACT_LOAN_POSITION.CUSTOMER_ID
+    source: {ref: iracp_2025, para: "44", verified: rbi_text}
+
+  - id: collateral
+    name: Collateral
+    kind: entity
+    definition: >-
+      Security pledged against a Loan. Its realisable value sets the secured portion used
+      in provisioning for Doubtful Assets.
+    synonyms: [Security]
+    fibo: fibo-fbc-dae-dbt:Collateral
+    bian: CollateralAssetAdministration
+    binds: FACT_LOAN_POSITION.SECURITY_VALUE
+    source: {ref: iracp_2025, para: "90-91", verified: rbi_text}
+
+  - id: product
+    name: Loan Product
+    kind: dimension
+    definition: "The lending product: home loan, vehicle loan, personal loan, credit card, gold loan, agri loan, MSME working capital, corporate term loan and so on."
+    binds: DIM_PRODUCT.PRODUCT_NAME
+    source: {ref: practice, verified: unverified}
+
+  - id: sector
+    name: Industry Sector
+    kind: dimension
+    definition: "The industry or activity the Borrower operates in (RBI sectoral deployment classification)."
+    synonyms: [Industry]
+    binds: FACT_LOAN_POSITION.SECTOR
+    source: {ref: practice, verified: unverified}
+
+  - id: secured_flag
+    name: Secured or Unsecured
+    kind: dimension
+    definition: Whether the Loan is backed by Collateral. Unsecured substandard loans attract a higher provision.
+    fibo: fibo-loan-ln-ln:UnsecuredLoan
+    binds: FACT_LOAN_POSITION.IS_SECURED
+    source: {ref: iracp_2025, para: "85-87", verified: rbi_text}
+
+  - id: rate_benchmark
+    name: Interest Rate Benchmark
+    kind: dimension
+    definition: "How the Loan's interest rate is set: EBLR-linked, MCLR-linked, fixed, or another benchmark. It decides how fast the Loan reprices when the Repo Rate moves."
+    fibo: fibo-ind-ir-ir:ReferenceInterestRate
+    binds: FACT_LOAN_POSITION.RATE_BENCHMARK
+    source: {ref: practice, verified: unverified}
+
+  - id: eblr
+    name: External Benchmark Lending Rate
+    kind: term
+    definition: >-
+      A floating lending rate tied to an external benchmark, usually the Repo Rate, plus a
+      spread. EBLR loans reprice within three months of a benchmark change, so they pass
+      rate moves to Yield on Advances quickly.
+    synonyms: [EBLR, Repo-linked Lending Rate, RLLR, External Benchmark]
+    source: {ref: practice, verified: unverified}
+
+  - id: mclr
+    name: Marginal Cost of Funds based Lending Rate
+    kind: term
+    definition: >-
+      An internal benchmark built from the bank's marginal cost of funds. MCLR loans
+      reprice on their reset date (often yearly), so they follow rate moves with a lag.
+    synonyms: [MCLR]
+    source: {ref: practice, verified: unverified}
+
+  - id: priority_sector
+    name: Priority Sector
+    kind: term
+    definition: >-
+      Lending that RBI requires banks to direct to eight categories: Agriculture, MSME,
+      Export Credit, Education, Housing, Social Infrastructure, Renewable Energy and Others.
+    synonyms: [PSL, Priority Sector Lending]
+    source: {ref: psl_2025, para: "5", verified: rbi_text}
+
+  - id: psl_category
+    name: Priority Sector Category
+    kind: dimension
+    definition: "The Priority Sector category of a Loan, with sub-flags for small and marginal farmers, micro enterprises and weaker sections."
+    binds: FACT_LOAN_POSITION.PSL_CATEGORY
+    source: {ref: psl_2025, para: "5", verified: rbi_text}
+
+  - id: anbc
+    name: Adjusted Net Bank Credit
+    kind: term
+    definition: >-
+      The base against which Priority Sector targets are measured. It starts from net bank
+      credit (bank credit in India less bills rediscounted with RBI and approved financial
+      institutions) with RBI's stated additions and exclusions. Targets apply to ANBC or
+      credit equivalent of off-balance-sheet exposure, whichever is higher, as of the
+      corresponding date of the previous year.
+    synonyms: [ANBC, CEOBSE]
+    source: {ref: psl_2025, para: "6.1-6.2", verified: rbi_text}
+
+  - id: psl_targets
+    name: Priority Sector Targets
+    kind: policy
+    definition: >-
+      Domestic commercial banks must lend 40% of ANBC to the Priority Sector. Within that:
+      Agriculture 18% (of which non-corporate farmers 14%, of which small and marginal
+      farmers 10%), micro enterprises 7.5%, weaker sections 12%. Shortfalls are placed in
+      low-yield funds such as RIDF.
+    synonyms: [PSL Target]
+    source: {ref: psl_2025, para: "7.1", verified: rbi_text}
+
+  - id: large_exposure_limit
+    name: Large Exposure Limits
+    kind: policy
+    definition: >-
+      Exposure to a single counterparty must not exceed 20% of the eligible capital base
+      (Tier 1 capital); the Board may allow a further 5% in exceptional cases. Exposure to
+      a Group of Connected Counterparties must not exceed 25%. An exposure of 10% or more
+      of the eligible capital base is a "large exposure" and must be reported.
+    synonyms: [LEF, Large Exposures Framework, Single Borrower Limit, Group Borrower Limit]
+    source: {ref: conc_2025, para: "4(3), 4(6), 15, 16", verified: rbi_text}
+
+  # ---------- Layer 2: atomic ----------
+  - id: gross_advances
+    name: Gross Advances
+    kind: metric
+    tier: L1
+    nature: stock
+    unit: inr_crore
+    direction: higher_is_better
+    definition: >-
+      Outstanding principal of all Loans at the Reporting Month End, before deducting
+      provisions. A month-end balance: never sum it across dates.
+    synonyms: [Gross Loans, Loan Book, Total Advances]
+    measures: loan
+    dims: [customer_segment, product, sector, geography, secured_flag, rate_benchmark, psl_category, asset_class]
+    source: {ref: harmonised, para: "item 6", verified: rbi_text}
+
+  - id: advances_year_ago
+    name: Gross Advances a Year Ago
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Gross Advances at the same month end one year earlier.
+    measures: loan
+    source: {ref: practice, verified: unverified}
+
+  - id: avg_advances
+    name: Average Advances
+    kind: metric
+    tier: L2
+    nature: average
+    unit: inr_crore
+    definition: Daily average of advances over the period.
+    measures: loan
+    source: {ref: practice, verified: unverified}
+
+  - id: interest_income_advances
+    name: Interest Income on Advances
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: >-
+      Interest and discount earned on Loans in the period. Interest on NPAs is recognised
+      only when received, so Slippages reduce this line directly.
+    measures: loan
+    dims: [customer_segment, product]
+    source: {ref: iracp_2025, para: "124-133", verified: secondary}
+
+  - id: eblr_linked_advances
+    name: EBLR-linked Advances
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Gross Advances priced off an External Benchmark Lending Rate.
+    measures: loan
+    source: {ref: practice, verified: unverified}
+
+  - id: mclr_linked_advances
+    name: MCLR-linked Advances
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Gross Advances priced off MCLR.
+    measures: loan
+    source: {ref: practice, verified: unverified}
+
+  - id: fixed_rate_advances
+    name: Fixed-rate Advances
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Gross Advances at a fixed interest rate.
+    measures: loan
+    source: {ref: practice, verified: unverified}
+
+  - id: unsecured_advances
+    name: Unsecured Advances
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: "Gross Advances with no Collateral (personal loans, credit cards, unsecured business loans)."
+    measures: loan
+    source: {ref: practice, verified: unverified}
+
+  - id: psl_advances
+    name: Priority Sector Advances
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Outstanding Loans that qualify as Priority Sector, including eligible certificates and investments.
+    measures: loan
+    dims: [psl_category]
+    source: {ref: psl_2025, para: "5", verified: rbi_text}
+
+  - id: psl_agri_advances
+    name: Priority Sector Agriculture Advances
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Priority Sector Advances classified under Agriculture.
+    measures: loan
+    source: {ref: psl_2025, para: "7.1", verified: rbi_text}
+
+  - id: psl_micro_advances
+    name: Priority Sector Micro Enterprise Advances
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Priority Sector Advances to micro enterprises.
+    measures: loan
+    source: {ref: psl_2025, para: "7.1", verified: rbi_text}
+
+  - id: psl_weaker_advances
+    name: Priority Sector Weaker Section Advances
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Priority Sector Advances to weaker sections.
+    measures: loan
+    source: {ref: psl_2025, para: "7.1", verified: rbi_text}
+
+  - id: anbc_amount
+    name: ANBC Amount
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: "Adjusted Net Bank Credit or credit equivalent of off-balance-sheet exposure, whichever is higher, as of the corresponding date of the previous year."
+    source: {ref: psl_2025, para: "6.1-6.2", verified: rbi_text}
+
+  - id: top20_borrower_exposure
+    name: Top 20 Borrower Exposure
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Total exposure (funded and non-funded) to the twenty largest Borrowers.
+    measures: loan
+    source: {ref: practice, verified: unverified}
+
+  - id: total_exposure
+    name: Total Exposure
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Total funded and non-funded credit exposure to all Borrowers.
+    measures: loan
+    source: {ref: practice, verified: unverified}
+
+  - id: largest_single_exposure
+    name: Largest Single Counterparty Exposure
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Exposure value to the single largest counterparty under the Large Exposures Framework.
+    measures: loan
+    source: {ref: conc_2025, para: "15", verified: rbi_text}
+
+  # ---------- Layer 2: derived ----------
+  - id: net_advances
+    name: Net Advances
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    formula: gross_advances - npa_provisions_held
+    neg: [npa_provisions_held]
+    definition: >-
+      Gross Advances less provisions held against NPAs. This is the "Advances" line on the
+      balance sheet. RBI's definition also nets interest suspense and certain claims
+      received; those are not modelled here.
+    synonyms: [Net Loans and Advances, Advances]
+    measures: loan
+    source: {ref: harmonised, para: "item 6", verified: rbi_text}
+
+  - id: advances_growth
+    name: Advances Growth
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: gross_advances / advances_year_ago - 1
+    definition: Year-on-year growth in Gross Advances.
+    synonyms: [Loan Growth, Credit Growth]
+    source: {ref: practice, verified: unverified}
+
+  - id: yield_on_advances
+    name: Yield on Advances
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: annualise(interest_income_advances) / avg_advances
+    definition: Annualised Interest Income on Advances divided by Average Advances.
+    synonyms: [YoA, Loan Yield]
+    source: {ref: practice, verified: unverified}
+
+  - id: eblr_share
+    name: EBLR Loan Share
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: context
+    formula: eblr_linked_advances / gross_advances
+    definition: Share of Gross Advances linked to an External Benchmark Lending Rate. A high share makes NIM fall quickly when the Repo Rate is cut and rise quickly when it is raised.
+    source: {ref: practice, verified: unverified}
+
+  - id: mclr_share
+    name: MCLR Loan Share
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: context
+    formula: mclr_linked_advances / gross_advances
+    definition: Share of Gross Advances linked to MCLR.
+    source: {ref: practice, verified: unverified}
+
+  - id: fixed_rate_share
+    name: Fixed-rate Loan Share
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: context
+    formula: fixed_rate_advances / gross_advances
+    definition: Share of Gross Advances at a fixed rate.
+    source: {ref: practice, verified: unverified}
+
+  - id: unsecured_share
+    name: Unsecured Loan Share
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: unsecured_advances / gross_advances
+    definition: Share of Gross Advances with no Collateral. Higher yield, higher loss when it goes bad.
+    source: {ref: practice, verified: unverified}
+
+  - id: psl_achievement
+    name: Priority Sector Achievement
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: psl_advances / anbc_amount
+    definition: Priority Sector Advances as a share of the ANBC Amount. Must meet the Priority Sector Targets.
+    synonyms: [PSL %, PSL Achievement]
+    source: {ref: psl_2025, para: "7.1", verified: rbi_text}
+
+  - id: psl_agri_achievement
+    name: Agriculture Target Achievement
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: psl_agri_advances / anbc_amount
+    definition: Priority Sector Agriculture Advances as a share of the ANBC Amount.
+    source: {ref: psl_2025, para: "7.1", verified: rbi_text}
+
+  - id: psl_micro_achievement
+    name: Micro Enterprise Target Achievement
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: psl_micro_advances / anbc_amount
+    definition: Priority Sector Micro Enterprise Advances as a share of the ANBC Amount.
+    source: {ref: psl_2025, para: "7.1", verified: rbi_text}
+
+  - id: psl_weaker_achievement
+    name: Weaker Sections Target Achievement
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: psl_weaker_advances / anbc_amount
+    definition: Priority Sector Weaker Section Advances as a share of the ANBC Amount.
+    source: {ref: psl_2025, para: "7.1", verified: rbi_text}
+
+  - id: top20_borrower_concentration
+    name: Top 20 Borrower Concentration
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: top20_borrower_exposure / total_exposure
+    definition: Exposure to the twenty largest Borrowers as a share of Total Exposure. Disclosed in the annual report.
+    source: {ref: practice, verified: unverified}
+
+  - id: largest_exposure_to_tier1
+    name: Largest Exposure to Tier 1 Capital
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: largest_single_exposure / tier1_capital
+    definition: The Largest Single Counterparty Exposure as a share of Tier 1 Capital. Bound by the Large Exposure Limits.
+    source: {ref: conc_2025, para: "15", verified: rbi_text}
+
+edges:
+  - {from: loan, to: borrower, type: IDENTIFIED_BY}
+  - {from: product, to: loan, type: CLASSIFIES}
+  - {from: sector, to: loan, type: CLASSIFIES}
+  - {from: secured_flag, to: loan, type: CLASSIFIES}
+  - {from: rate_benchmark, to: loan, type: CLASSIFIES}
+  - {from: psl_category, to: loan, type: CLASSIFIES}
+  - {from: customer_segment, to: loan, type: CLASSIFIES}
+  - {from: eblr, to: eblr_linked_advances, type: DERIVES}
+  - {from: mclr, to: mclr_linked_advances, type: DERIVES}
+  - {from: priority_sector, to: psl_advances, type: DERIVES}
+  - {from: anbc, to: anbc_amount, type: DERIVES}
+  - {from: psl_targets, to: psl_achievement, type: CONSTRAINS, operator: ">=", threshold: 0.40}
+  - {from: psl_targets, to: psl_agri_achievement, type: CONSTRAINS, operator: ">=", threshold: 0.18}
+  - {from: psl_targets, to: psl_micro_achievement, type: CONSTRAINS, operator: ">=", threshold: 0.075}
+  - {from: psl_targets, to: psl_weaker_achievement, type: CONSTRAINS, operator: ">=", threshold: 0.12}
+  - {from: large_exposure_limit, to: largest_exposure_to_tier1, type: CONSTRAINS, operator: "<=", threshold: 0.20}
+  - {from: eblr_share, to: nim, type: INFLUENCES, sign: "±", lag_months: "0-3",
+     mechanism: "A higher EBLR share makes loan yields follow the Repo Rate faster than deposit costs do. NIM falls in a cutting cycle and rises in a hiking cycle.", evidence: hypothesis}
+  - {from: unsecured_share, to: credit_cost, type: INFLUENCES, sign: "+", lag_months: "6-18",
+     mechanism: "Unsecured loans have higher default rates and near-total loss on default, and unsecured substandard assets need 25% provision against 15%.", evidence: hypothesis}
+  - {from: unsecured_share, to: yield_on_advances, type: INFLUENCES, sign: "+", lag_months: "0",
+     mechanism: "Unsecured loans are priced higher.", evidence: hypothesis}
+  - {from: advances_growth, to: cd_ratio, type: INFLUENCES, sign: "+", lag_months: "0-3",
+     mechanism: "Lending faster than deposits are raised stretches the credit-deposit ratio.", evidence: hypothesis}
+  - {from: advances_growth, to: slippage_ratio, type: INFLUENCES, sign: "+", lag_months: "18-36",
+     mechanism: "Fast-grown books season later. Rapid growth also flatters today's GNPA ratio through the denominator.", evidence: hypothesis}
+  - {from: advances_growth, to: rwa_growth, type: INFLUENCES, sign: "+", lag_months: "0",
+     mechanism: "New loans add credit risk-weighted assets.", evidence: hypothesis}
+  - {from: psl_achievement, to: yield_on_advances, type: INFLUENCES, sign: "+", lag_months: "12",
+     mechanism: "A shortfall against Priority Sector Targets is parked in low-yield RIDF deposits, which lowers asset yield the following year.", evidence: hypothesis}

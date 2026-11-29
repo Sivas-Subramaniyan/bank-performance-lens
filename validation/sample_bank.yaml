@@ -1,0 +1,35 @@
+# Formula check: do the ontology's formulas reproduce a real bank's reported ratios?
+# Run: python build.py --check validation/sample_bank.yaml
+#
+# Figures are from press coverage of the results, not the bank's own filing, which could not be fetched.
+# Sources (read 2026-11-29):
+#   https://www.goodreturns.in/news/hdfc-bank-q2-results-good-or-bad-largest-indian-bank-earns-rs-19-510-crore-profit-nii-up-10-yoy-1542241.html
+#   https://hellobanker.in/?p=91790
+# Not reproducible from these sources (inputs missing): NIM, ROA, ROE, CASA ratio, CRAR, PCR.
+
+bank: HDFC Bank (standalone)
+period: Quarter ended 30 September 2026 (Q2 FY27)
+periods_per_year: 4
+
+inputs:                     # Rs crore
+  nii: 34619.2
+  fee_income: 9690
+  treasury_income: 780
+  other_non_interest_income: 3360     # residual: other income 13,830 less fees 9,690 less trading gains 780
+  operating_expenses: 18970
+  provisions_npa: 3574                # total provisions and contingencies; the NPA-only split is not published
+  total_deposits: 3327400
+  gross_advances: 3219500
+  avg_advances: 3187200               # "average advances under management"
+  gross_npa: 35810
+  npa_provisions_held: 23959          # gross NPA 35,810 less net NPA 11,851
+
+reported:
+  total_income:   {value: 48450, tolerance: 2, note: reported as net revenue}
+  cost_to_income: {value: 0.391, tolerance: 0.001, note: reported to one decimal place}
+  gnpa_ratio:     {value: 0.0111}
+  nnpa_ratio:     {value: 0.0037}
+  credit_cost:    {value: 0.0044, note: bank divides total provisions by average advances}
+  nim:            {value: 0.0332, note: needs average interest-earning assets}
+  casa_ratio:     {value: 0.316, note: needs CASA deposit amount}
+  crar:           {value: 0.189, note: needs capital amounts}

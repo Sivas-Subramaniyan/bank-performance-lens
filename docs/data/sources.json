@@ -1,0 +1,2270 @@
+{
+ "systems": [
+  {
+   "file": "CBS_Loan_Ledger.csv",
+   "system": "Core banking: loans",
+   "owner": "Lending operations",
+   "rows": 4120000,
+   "columns": [
+    {
+     "name": "SR_NO",
+     "status": "drop",
+     "reason": "serial number",
+     "samples": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ]
+    },
+    {
+     "name": "LN_ACCT_NO",
+     "status": "mapped",
+     "target": "loan",
+     "samples": [
+      "LN0048812907",
+      "LN0048813544",
+      "LN0051120038",
+      "LN0039917702",
+      "LN0060045511"
+     ]
+    },
+    {
+     "name": "CIF_ID",
+     "status": "mapped",
+     "target": "customer_identifier",
+     "samples": [
+      "CIF00812455",
+      "812455",
+      "CIF-01190233",
+      "CIF00977120"
+     ]
+    },
+    {
+     "name": "BR_CD",
+     "status": "mapped",
+     "target": "branch",
+     "samples": [
+      "0412",
+      "BR-0233",
+      "412",
+      "BR-0705",
+      "0620"
+     ]
+    },
+    {
+     "name": "PRD_CD",
+     "status": "mapped",
+     "target": "product",
+     "samples": [
+      "HL",
+      "H/L",
+      "HOME LN",
+      "PL",
+      "P-LOAN",
+      "CC",
+      "MFI-JLG",
+      "KCC",
+      "WC-MSME",
+      "CTL"
+     ]
+    },
+    {
+     "name": "OS_BAL",
+     "status": "mapped",
+     "target": "gross_advances",
+     "samples": [
+      "18,45,000.00",
+      "245000",
+      "Rs. 3,12,400",
+      "9.8 L",
+      "42,10,550.75",
+      "61000"
+     ]
+    },
+    {
+     "name": "INT_RT",
+     "status": "mapped",
+     "target": "yield_on_advances",
+     "samples": [
+      "8.65",
+      "8.65%",
+      "0.1325",
+      "17.5 pa",
+      "21.50",
+      "9.10"
+     ]
+    },
+    {
+     "name": "BM_TYPE",
+     "status": "mapped",
+     "target": "rate_benchmark",
+     "samples": [
+      "RLLR",
+      "EBLR",
+      "Repo-linked",
+      "MCLR-1Y",
+      "MCLR",
+      "FIX",
+      "Fixed"
+     ]
+    },
+    {
+     "name": "DPD",
+     "status": "mapped",
+     "target": "days_past_due",
+     "samples": [
+      "0",
+      "0",
+      "12",
+      "45",
+      "97",
+      "NIL",
+      "0 days",
+      "63"
+     ]
+    },
+    {
+     "name": "ASSET_CLS",
+     "status": "mapped",
+     "target": "asset_class",
+     "samples": [
+      "STD",
+      "Standard",
+      "STD",
+      "SS",
+      "Sub Std",
+      "D1",
+      "DBT-2",
+      "LOSS"
+     ]
+    },
+    {
+     "name": "SMA_CAT",
+     "status": "mapped",
+     "target": "sma_bucket",
+     "samples": [
+      "",
+      "",
+      "SMA0",
+      "SMA-1",
+      "sma 2",
+      "SMA2"
+     ]
+    },
+    {
+     "name": "NPA_DT",
+     "status": "mapped",
+     "target": "npa",
+     "samples": [
+      "",
+      "",
+      "",
+      "12/08/2026",
+      "2026-06-30",
+      "30.06.26"
+     ]
+    },
+    {
+     "name": "SEC_VAL",
+     "status": "mapped",
+     "target": "collateral",
+     "samples": [
+      "24,00,000",
+      "0",
+      "",
+      "5500000",
+      "NA"
+     ]
+    },
+    {
+     "name": "SEC_FLG",
+     "status": "mapped",
+     "target": "secured_flag",
+     "samples": [
+      "Y",
+      "N",
+      "Secured",
+      "UNSEC",
+      "y"
+     ]
+    },
+    {
+     "name": "PROV_AMT",
+     "status": "mapped",
+     "target": "npa_provisions_held",
+     "samples": [
+      "0",
+      "0.00",
+      "36,750",
+      "1,12,000.00",
+      ""
+     ]
+    },
+    {
+     "name": "PSL_CAT",
+     "status": "mapped",
+     "target": "psl_category",
+     "samples": [
+      "",
+      "NA",
+      "AGRI",
+      "Agri-SMF",
+      "MSME-Micro",
+      "WKR SEC"
+     ]
+    },
+    {
+     "name": "SECTOR_CD",
+     "status": "mapped",
+     "target": "sector",
+     "samples": [
+      "RET",
+      "AGR01",
+      "MFG-TEXT",
+      "NBFC",
+      "TRD-WHL",
+      ""
+     ]
+    },
+    {
+     "name": "RESTR_FLG",
+     "status": "mapped",
+     "target": "restructured_account",
+     "samples": [
+      "N",
+      "N",
+      "",
+      "Y"
+     ]
+    },
+    {
+     "name": "INT_ACCR_MTD",
+     "status": "mapped",
+     "target": "interest_income_advances",
+     "samples": [
+      "13,299.38",
+      "2705.21",
+      "0",
+      "61,455.00"
+     ]
+    },
+    {
+     "name": "LAST_UPD_BY",
+     "status": "drop",
+     "reason": "audit field",
+     "samples": [
+      "batch_job_07",
+      "SYSADMIN",
+      "u_neha.k",
+      "MIGRATION"
+     ]
+    },
+    {
+     "name": "Unnamed: 20",
+     "status": "drop",
+     "reason": "empty column",
+     "samples": [
+      "",
+      "",
+      ""
+     ]
+    }
+   ],
+   "sample": [
+    [
+     "1",
+     "LN0048812907",
+     "CIF00812455",
+     "0412",
+     "HL",
+     "42,10,550.75",
+     "8.65",
+     "RLLR",
+     "0",
+     "STD",
+     "",
+     "",
+     "61,00,000",
+     "Y",
+     "0",
+     "",
+     "RET",
+     "N",
+     "30,351.05",
+     "batch_job_07",
+     ""
+    ],
+    [
+     "2",
+     "LN0048813544",
+     "812455",
+     "BR-0412",
+     "P-LOAN",
+     "245000",
+     "0.1325",
+     "FIX",
+     "12",
+     "Standard",
+     "SMA0",
+     "",
+     "0",
+     "N",
+     "0.00",
+     "NA",
+     "RET",
+     "N",
+     "2705.21",
+     "SYSADMIN",
+     ""
+    ],
+    [
+     "3",
+     "LN0051120038",
+     "CIF-01190233",
+     "BR-0233",
+     "H/L",
+     "Rs. 18,45,000",
+     "8.65%",
+     "EBLR",
+     "0 days",
+     "STD",
+     "",
+     "",
+     "2400000",
+     "Secured",
+     "0",
+     "",
+     "RET",
+     "",
+     "13,299.38",
+     "u_neha.k",
+     ""
+    ],
+    [
+     "4",
+     "LN0039917702",
+     "CIF00977120",
+     "0705",
+     "MFI-JLG",
+     "61000",
+     "21.50",
+     "Fixed",
+     "45",
+     "STD",
+     "SMA-1",
+     "",
+     "",
+     "UNSEC",
+     "0",
+     "WKR SEC",
+     "AGR01",
+     "N",
+     "1,092.92",
+     "MIGRATION",
+     ""
+    ],
+    [
+     "5",
+     "LN0060045511",
+     "CIF00451200",
+     "620",
+     "WC-MSME",
+     "9.8 L",
+     "9.10",
+     "Repo-linked",
+     "63",
+     "Standard",
+     "sma 2",
+     "",
+     "15,00,000",
+     "y",
+     "",
+     "MSME-Micro",
+     "MFG-TEXT",
+     "N",
+     "7,431.67",
+     "batch_job_07",
+     ""
+    ],
+    [
+     "6",
+     "LN0044410982",
+     "CIF00730011",
+     "BR-0705",
+     "CC",
+     "1,12,400",
+     "17.5 pa",
+     "FIX",
+     "97",
+     "SS",
+     "",
+     "30.06.26",
+     "NA",
+     "N",
+     "28,100",
+     "",
+     "RET",
+     "N",
+     "0",
+     "SYSADMIN",
+     ""
+    ],
+    [
+     "7",
+     "LN0031177305",
+     "CIF00655190",
+     "0233",
+     "KCC",
+     "3,12,400",
+     "9.40",
+     "MCLR-1Y",
+     "NIL",
+     "STD",
+     "",
+     "",
+     "5,50,000",
+     "Y",
+     "0",
+     "Agri-SMF",
+     "AGR01",
+     "N",
+     "2,447.13",
+     "u_neha.k",
+     ""
+    ],
+    [
+     "8",
+     "LN0029900417",
+     "CIF00120884",
+     "HO",
+     "CTL",
+     "18,50,00,000.00",
+     "9.05",
+     "MCLR",
+     "0",
+     "STD",
+     "",
+     "",
+     "24,00,00,000",
+     "Secured",
+     "0.00",
+     "",
+     "NBFC",
+     "Y",
+     "13,95,208.33",
+     "batch_job_07",
+     ""
+    ],
+    [
+     "9",
+     "LN0047700126",
+     "977120",
+     "0620",
+     "PL",
+     "1,96,000",
+     "0.1425",
+     "Fixed",
+     "212",
+     "Sub Std",
+     "",
+     "12/08/2026",
+     "0",
+     "N",
+     "49,000.00",
+     "NA",
+     "RET",
+     "N",
+     "0",
+     "MIGRATION",
+     ""
+    ],
+    [
+     "10",
+     "LN0038801553",
+     "CIF00390027",
+     "BR-0412",
+     "HOME LN",
+     "27,60,000",
+     "8.90",
+     "RLLR",
+     "410",
+     "D1",
+     "",
+     "2025-09-30",
+     "38,00,000",
+     "Y",
+     "6,90,000",
+     "",
+     "RET",
+     "",
+     "0",
+     "SYSADMIN",
+     ""
+    ],
+    [
+     "11",
+     "LN0052209871",
+     "CIF00881260",
+     "0705",
+     "MFI-JLG",
+     "38500",
+     "21.50",
+     "FIX",
+     "733",
+     "DBT-2",
+     "",
+     "30.09.24",
+     "",
+     "UNSEC",
+     "38,500",
+     "WKR SEC",
+     "AGR01",
+     "N",
+     "0",
+     "batch_job_07",
+     ""
+    ],
+    [
+     "12",
+     "LN0041156720",
+     "CIF00214455",
+     "412",
+     "WC-MSME",
+     "64,20,000",
+     "9.35",
+     "EBLR",
+     "0",
+     "STD",
+     "",
+     "",
+     "90,00,000",
+     "Y",
+     "0",
+     "MSME-Micro",
+     "TRD-WHL",
+     "N",
+     "50,022.50",
+     "u_neha.k",
+     ""
+    ]
+   ]
+  },
+  {
+   "file": "CBS_Deposit_Ledger.csv",
+   "system": "Core banking: deposits",
+   "owner": "Liabilities operations",
+   "rows": 21000000,
+   "columns": [
+    {
+     "name": "AC_NO",
+     "status": "mapped",
+     "target": "deposit_account",
+     "samples": [
+      "50100048812907",
+      "50200011973340",
+      "20100772219045",
+      "50100093310021"
+     ]
+    },
+    {
+     "name": "CIF",
+     "status": "mapped",
+     "target": "customer_identifier",
+     "samples": [
+      "CIF00812455",
+      "CIF01190233",
+      "977120",
+      "CIF-00451200"
+     ]
+    },
+    {
+     "name": "SCHM_TYPE",
+     "status": "mapped",
+     "target": "deposit_type",
+     "samples": [
+      "CA",
+      "SB",
+      "SBA",
+      "Savings",
+      "TD",
+      "FD",
+      "RD",
+      "Term"
+     ]
+    },
+    {
+     "name": "BAL_AMT",
+     "status": "mapped",
+     "target": "total_deposits",
+     "samples": [
+      "1,24,500.00",
+      "5200000",
+      "Rs 48,300",
+      "12.5 L",
+      "0.00"
+     ]
+    },
+    {
+     "name": "AVG_BAL_MTD",
+     "status": "mapped",
+     "target": "avg_deposits",
+     "samples": [
+      "1,18,220.40",
+      "5175000",
+      "51,090",
+      "1190000"
+     ]
+    },
+    {
+     "name": "ROI",
+     "status": "mapped",
+     "target": "cost_of_deposits",
+     "samples": [
+      "0",
+      "2.75",
+      "2.75%",
+      "7.10",
+      "0.0685",
+      "6.9 pa"
+     ]
+    },
+    {
+     "name": "INT_PAID_MTD",
+     "status": "mapped",
+     "target": "interest_expense_deposits",
+     "samples": [
+      "0",
+      "110.69",
+      "30,768.50",
+      "6,785.00"
+     ]
+    },
+    {
+     "name": "CUST_TYPE",
+     "status": "mapped",
+     "target": "depositor_category",
+     "samples": [
+      "IND",
+      "Individual",
+      "HUF",
+      "CORP",
+      "Pvt Ltd",
+      "GOVT",
+      "Trust"
+     ]
+    },
+    {
+     "name": "INS_ELIG_AMT",
+     "status": "mapped",
+     "target": "insured_deposits",
+     "samples": [
+      "1,24,500",
+      "500000",
+      "5,00,000",
+      "48,300"
+     ]
+    },
+    {
+     "name": "MAT_DT",
+     "status": "mapped",
+     "target": "term_deposit",
+     "samples": [
+      "",
+      "",
+      "14/03/2027",
+      "2027-01-09",
+      "09.11.26"
+     ]
+    },
+    {
+     "name": "KYC_STS",
+     "status": "mapped",
+     "target": "kyc_status",
+     "samples": [
+      "Verified",
+      "VERIFIED",
+      "verified",
+      "Pending",
+      "Re-KYC due"
+     ]
+    },
+    {
+     "name": "BATCH_ID",
+     "status": "drop",
+     "reason": "load batch id",
+     "samples": [
+      "B20260930A",
+      "B20260930B"
+     ]
+    }
+   ],
+   "sample": [
+    [
+     "50100048812907",
+     "CIF00812455",
+     "SB",
+     "1,24,500.00",
+     "1,18,220.40",
+     "2.75",
+     "270.92",
+     "IND",
+     "1,24,500",
+     "",
+     "Verified",
+     "B20260930A"
+    ],
+    [
+     "50200011973340",
+     "CIF01190233",
+     "CA",
+     "5200000",
+     "5175000",
+     "0",
+     "0",
+     "Pvt Ltd",
+     "500000",
+     "",
+     "VERIFIED",
+     "B20260930A"
+    ],
+    [
+     "20100772219045",
+     "977120",
+     "FD",
+     "12.5 L",
+     "1250000",
+     "7.10",
+     "7,395.83",
+     "Individual",
+     "5,00,000",
+     "14/03/2027",
+     "verified",
+     "B20260930B"
+    ],
+    [
+     "50100093310021",
+     "CIF-00451200",
+     "SBA",
+     "Rs 48,300",
+     "51,090",
+     "2.75%",
+     "117.08",
+     "IND",
+     "48,300",
+     "",
+     "Pending",
+     "B20260930A"
+    ],
+    [
+     "20100660018734",
+     "CIF00730011",
+     "TD",
+     "2,50,00,000",
+     "25000000",
+     "0.0685",
+     "1,42,708.33",
+     "CORP",
+     "5,00,000",
+     "2027-01-09",
+     "Verified",
+     "B20260930B"
+    ],
+    [
+     "50100020045566",
+     "CIF00655190",
+     "Savings",
+     "8,940",
+     "9,210.55",
+     "2.75",
+     "21.11",
+     "Individual",
+     "8940",
+     "",
+     "Re-KYC due",
+     "B20260930A"
+    ],
+    [
+     "20100119087720",
+     "CIF00120884",
+     "Term",
+     "75,00,000",
+     "7500000",
+     "6.9 pa",
+     "43,125.00",
+     "Trust",
+     "5,00,000",
+     "09.11.26",
+     "VERIFIED",
+     "B20260930B"
+    ],
+    [
+     "50200031190402",
+     "CIF00390027",
+     "CA",
+     "18,40,220.10",
+     "1795000",
+     "0",
+     "0",
+     "HUF",
+     "500000",
+     "",
+     "Verified",
+     "B20260930A"
+    ],
+    [
+     "20100455120093",
+     "CIF00881260",
+     "RD",
+     "96000",
+     "92000",
+     "6.75",
+     "517.50",
+     "IND",
+     "96000",
+     "2027-08-05",
+     "verified",
+     "B20260930B"
+    ],
+    [
+     "50200090017745",
+     "CIF00214455",
+     "CA",
+     "4,10,00,000",
+     "3,95,40,000",
+     "0",
+     "0",
+     "GOVT",
+     "5,00,000",
+     "",
+     "Verified",
+     "B20260930A"
+    ]
+   ]
+  },
+  {
+   "file": "Finance_GL_TrialBalance.xlsx",
+   "system": "General ledger",
+   "owner": "Finance",
+   "rows": 18400,
+   "columns": [
+    {
+     "name": "GL_CODE",
+     "status": "mapped",
+     "target": "gl_line_item",
+     "samples": [
+      "110100",
+      "110200",
+      "210100",
+      "130500",
+      "310100",
+      "320400",
+      "410200"
+     ]
+    },
+    {
+     "name": "GL_DESC",
+     "status": "mapped",
+     "target": "gl_line_item",
+     "samples": [
+      "Int on Adv",
+      "Interest on advances",
+      "Int. exp - deposits",
+      "Commn/Exch/Brok",
+      "Staff exp",
+      "Prov for NPA",
+      "Prov-NPA",
+      "Int on Invt"
+     ]
+    },
+    {
+     "name": "PERIOD",
+     "status": "mapped",
+     "target": "reporting_month_end",
+     "samples": [
+      "Sep-26",
+      "2026-09",
+      "30/09/2026",
+      "FY27 M06"
+     ]
+    },
+    {
+     "name": "BR_CD",
+     "status": "mapped",
+     "target": "branch",
+     "samples": [
+      "0412",
+      "BR-0233",
+      "HO",
+      "0705"
+     ]
+    },
+    {
+     "name": "AMT_CR",
+     "status": "mapped",
+     "target": "interest_income",
+     "samples": [
+      "4,12,55,300.00",
+      "0",
+      "88,10,400",
+      "1,20,04,950.50"
+     ]
+    },
+    {
+     "name": "AMT_DR",
+     "status": "mapped",
+     "target": "interest_expense",
+     "samples": [
+      "0",
+      "2,98,40,120.00",
+      "61,20,000",
+      "0.00"
+     ]
+    },
+    {
+     "name": "NET_AMT",
+     "status": "mapped",
+     "target": "nii",
+     "samples": [
+      "4,12,55,300.00",
+      "(2,98,40,120.00)",
+      "26,90,400",
+      "-61,20,000"
+     ]
+    },
+    {
+     "name": "CCY",
+     "status": "drop",
+     "reason": "always INR",
+     "samples": [
+      "INR",
+      "INR",
+      "Rs"
+     ]
+    },
+    {
+     "name": "REMARKS",
+     "status": "drop",
+     "reason": "free text",
+     "samples": [
+      "",
+      "adj entry",
+      "reversal - see JV 4471",
+      ""
+     ]
+    }
+   ],
+   "sample": [
+    [
+     "410200",
+     "Int. exp - deposits",
+     "30/09/2026",
+     "HO",
+     "1,20,04,950.50",
+     "2,98,40,120.00",
+     "26,90,400",
+     "INR",
+     "reversal - see JV 4471"
+    ],
+    [
+     "310100",
+     "Int on Invt",
+     "2026-09",
+     "0705",
+     "4,12,55,300.00",
+     "0",
+     "-61,20,000",
+     "INR",
+     ""
+    ],
+    [
+     "310100",
+     "Prov-NPA",
+     "Sep-26",
+     "0705",
+     "4,12,55,300.00",
+     "2,98,40,120.00",
+     "4,12,55,300.00",
+     "Rs",
+     ""
+    ],
+    [
+     "130500",
+     "Prov-NPA",
+     "30/09/2026",
+     "BR-0233",
+     "1,20,04,950.50",
+     "0.00",
+     "(2,98,40,120.00)",
+     "INR",
+     ""
+    ],
+    [
+     "410200",
+     "Int on Invt",
+     "30/09/2026",
+     "0412",
+     "0",
+     "0.00",
+     "4,12,55,300.00",
+     "INR",
+     "adj entry"
+    ],
+    [
+     "320400",
+     "Int on Adv",
+     "Sep-26",
+     "BR-0233",
+     "0",
+     "2,98,40,120.00",
+     "4,12,55,300.00",
+     "Rs",
+     "reversal - see JV 4471"
+    ],
+    [
+     "210100",
+     "Prov for NPA",
+     "2026-09",
+     "0705",
+     "4,12,55,300.00",
+     "0.00",
+     "4,12,55,300.00",
+     "Rs",
+     "reversal - see JV 4471"
+    ],
+    [
+     "320400",
+     "Commn/Exch/Brok",
+     "FY27 M06",
+     "0412",
+     "1,20,04,950.50",
+     "0.00",
+     "(2,98,40,120.00)",
+     "Rs",
+     "adj entry"
+    ],
+    [
+     "410200",
+     "Commn/Exch/Brok",
+     "2026-09",
+     "BR-0233",
+     "0",
+     "61,20,000",
+     "(2,98,40,120.00)",
+     "INR",
+     "reversal - see JV 4471"
+    ],
+    [
+     "110200",
+     "Commn/Exch/Brok",
+     "2026-09",
+     "0412",
+     "0",
+     "2,98,40,120.00",
+     "(2,98,40,120.00)",
+     "Rs",
+     ""
+    ],
+    [
+     "210100",
+     "Prov-NPA",
+     "Sep-26",
+     "0705",
+     "1,20,04,950.50",
+     "2,98,40,120.00",
+     "(2,98,40,120.00)",
+     "INR",
+     ""
+    ],
+    [
+     "110100",
+     "Commn/Exch/Brok",
+     "30/09/2026",
+     "HO",
+     "4,12,55,300.00",
+     "61,20,000",
+     "(2,98,40,120.00)",
+     "INR",
+     ""
+    ]
+   ]
+  },
+  {
+   "file": "Treasury_Positions.xlsx",
+   "system": "Treasury system",
+   "owner": "Treasury",
+   "rows": 1260,
+   "columns": [
+    {
+     "name": "ISIN",
+     "status": "mapped",
+     "target": "investment",
+     "samples": [
+      "IN0020230085",
+      "IN0020240019",
+      "IN1520230112",
+      "INE040A08377"
+     ]
+    },
+    {
+     "name": "SEC_DESC",
+     "status": "mapped",
+     "target": "investment",
+     "samples": [
+      "7.18% GS 2033",
+      "7.10 GOI 2034",
+      "MH SDL 7.45% 2035",
+      "HDFC BK 8.10 NCD"
+     ]
+    },
+    {
+     "name": "CATEGORY",
+     "status": "mapped",
+     "target": "investment_category",
+     "samples": [
+      "HTM",
+      "AFS",
+      "FVTPL",
+      "HFT",
+      "Avl for Sale",
+      "Held to Mat"
+     ]
+    },
+    {
+     "name": "BOOK_VAL",
+     "status": "mapped",
+     "target": "investments",
+     "samples": [
+      "250.00",
+      "1,120.50",
+      "75",
+      "410.25 Cr"
+     ]
+    },
+    {
+     "name": "MKT_VAL",
+     "status": "mapped",
+     "target": "afs_reserve_amount",
+     "samples": [
+      "253.10",
+      "1,109.80",
+      "75.40",
+      "412.00"
+     ]
+    },
+    {
+     "name": "YTM",
+     "status": "mapped",
+     "target": "yield_on_investments",
+     "samples": [
+      "6.82",
+      "6.91%",
+      "7.12",
+      "0.0764"
+     ]
+    },
+    {
+     "name": "SLR_FLG",
+     "status": "mapped",
+     "target": "slr_securities",
+     "samples": [
+      "Y",
+      "Y",
+      "Yes",
+      "N"
+     ]
+    },
+    {
+     "name": "COUPON_ACCR",
+     "status": "mapped",
+     "target": "interest_income_investments",
+     "samples": [
+      "1.49",
+      "6.63",
+      "0.47",
+      "2.77"
+     ]
+    },
+    {
+     "name": "DEALER_ID",
+     "status": "drop",
+     "reason": "dealer login",
+     "samples": [
+      "D014",
+      "D022",
+      "D007"
+     ]
+    }
+   ],
+   "sample": [
+    [
+     "IN0020230085",
+     "7.18% GS 2033",
+     "HTM",
+     "410.25 Cr",
+     "1,109.80",
+     "6.91%",
+     "Y",
+     "1.49",
+     "D014"
+    ],
+    [
+     "IN0020240019",
+     "7.10 GOI 2034",
+     "FVTPL",
+     "250.00",
+     "253.10",
+     "6.91%",
+     "N",
+     "1.49",
+     "D014"
+    ],
+    [
+     "IN1520230112",
+     "HDFC BK 8.10 NCD",
+     "HFT",
+     "410.25 Cr",
+     "75.40",
+     "0.0764",
+     "Y",
+     "0.47",
+     "D014"
+    ],
+    [
+     "IN0020230085",
+     "7.10 GOI 2034",
+     "AFS",
+     "410.25 Cr",
+     "412.00",
+     "7.12",
+     "Yes",
+     "2.77",
+     "D014"
+    ],
+    [
+     "IN0020240019",
+     "7.18% GS 2033",
+     "Avl for Sale",
+     "250.00",
+     "75.40",
+     "6.82",
+     "N",
+     "6.63",
+     "D007"
+    ],
+    [
+     "IN1520230112",
+     "MH SDL 7.45% 2035",
+     "FVTPL",
+     "250.00",
+     "1,109.80",
+     "0.0764",
+     "Y",
+     "0.47",
+     "D007"
+    ],
+    [
+     "IN1520230112",
+     "HDFC BK 8.10 NCD",
+     "AFS",
+     "410.25 Cr",
+     "1,109.80",
+     "6.91%",
+     "Y",
+     "0.47",
+     "D022"
+    ],
+    [
+     "INE040A08377",
+     "7.18% GS 2033",
+     "HTM",
+     "75",
+     "253.10",
+     "6.91%",
+     "Yes",
+     "0.47",
+     "D022"
+    ],
+    [
+     "IN0020240019",
+     "HDFC BK 8.10 NCD",
+     "Avl for Sale",
+     "1,120.50",
+     "253.10",
+     "0.0764",
+     "N",
+     "6.63",
+     "D007"
+    ],
+    [
+     "IN0020230085",
+     "HDFC BK 8.10 NCD",
+     "Avl for Sale",
+     "250.00",
+     "253.10",
+     "6.82",
+     "Y",
+     "0.47",
+     "D022"
+    ],
+    [
+     "INE040A08377",
+     "7.18% GS 2033",
+     "AFS",
+     "410.25 Cr",
+     "253.10",
+     "6.82",
+     "Yes",
+     "0.47",
+     "D022"
+    ],
+    [
+     "IN1520230112",
+     "HDFC BK 8.10 NCD",
+     "Avl for Sale",
+     "250.00",
+     "412.00",
+     "6.82",
+     "Y",
+     "2.77",
+     "D014"
+    ]
+   ]
+  },
+  {
+   "file": "Risk_Regulatory_Returns.xlsx",
+   "system": "Regulatory returns workbook",
+   "owner": "Risk and compliance",
+   "rows": 24,
+   "columns": [
+    {
+     "name": "RETURN_DT",
+     "status": "mapped",
+     "target": "reporting_month_end",
+     "samples": [
+      "30-Sep-26",
+      "2026-08-31",
+      "31/07/2026"
+     ]
+    },
+    {
+     "name": "CET1",
+     "status": "mapped",
+     "target": "cet1_capital",
+     "samples": [
+      "29,412",
+      "29,105.4",
+      "28,760"
+     ]
+    },
+    {
+     "name": "AT1",
+     "status": "mapped",
+     "target": "at1_capital",
+     "samples": [
+      "1,400",
+      "1400",
+      "1,400.0"
+     ]
+    },
+    {
+     "name": "T2_CAP",
+     "status": "mapped",
+     "target": "tier2_capital",
+     "samples": [
+      "2,700",
+      "2700",
+      "2,700"
+     ]
+    },
+    {
+     "name": "RWA_CR",
+     "status": "mapped",
+     "target": "credit_rwa",
+     "samples": [
+      "1,72,940",
+      "171860.5",
+      "1,70,330"
+     ]
+    },
+    {
+     "name": "RWA_MKT",
+     "status": "mapped",
+     "target": "market_rwa",
+     "samples": [
+      "7,310",
+      "7275",
+      "7,240"
+     ]
+    },
+    {
+     "name": "RWA_OPS",
+     "status": "mapped",
+     "target": "operational_rwa",
+     "samples": [
+      "16,633",
+      "16633",
+      "16,633"
+     ]
+    },
+    {
+     "name": "LEV_EXP",
+     "status": "mapped",
+     "target": "leverage_exposure_measure",
+     "samples": [
+      "2,98,120",
+      "296440",
+      "2,94,870"
+     ]
+    },
+    {
+     "name": "HQLA",
+     "status": "mapped",
+     "target": "hqla_amount",
+     "samples": [
+      "42,480",
+      "42,110",
+      "41,905.6"
+     ]
+    },
+    {
+     "name": "NCOF_30D",
+     "status": "mapped",
+     "target": "net_cash_outflows_30d",
+     "samples": [
+      "39,210",
+      "38,640",
+      "38,115"
+     ]
+    },
+    {
+     "name": "ASF",
+     "status": "mapped",
+     "target": "available_stable_funding",
+     "samples": [
+      "2,21,700",
+      "219950",
+      "2,18,400"
+     ]
+    },
+    {
+     "name": "RSF",
+     "status": "mapped",
+     "target": "required_stable_funding",
+     "samples": [
+      "1,99,150",
+      "197200",
+      "1,95,480"
+     ]
+    },
+    {
+     "name": "PREPARED_BY",
+     "status": "drop",
+     "reason": "preparer name",
+     "samples": [
+      "R. Menon",
+      "S. Iyer"
+     ]
+    }
+   ],
+   "sample": [
+    [
+     "2026-08-31",
+     "29,105.4",
+     "1,400",
+     "2700",
+     "1,70,330",
+     "7,240",
+     "16,633",
+     "2,98,120",
+     "42,110",
+     "38,640",
+     "219950",
+     "197200",
+     "S. Iyer"
+    ],
+    [
+     "31/07/2026",
+     "29,105.4",
+     "1400",
+     "2,700",
+     "171860.5",
+     "7275",
+     "16,633",
+     "296440",
+     "41,905.6",
+     "38,640",
+     "2,18,400",
+     "1,95,480",
+     "S. Iyer"
+    ],
+    [
+     "30-Sep-26",
+     "29,412",
+     "1,400",
+     "2,700",
+     "1,72,940",
+     "7,240",
+     "16,633",
+     "296440",
+     "41,905.6",
+     "38,640",
+     "2,21,700",
+     "197200",
+     "S. Iyer"
+    ],
+    [
+     "30-Sep-26",
+     "28,760",
+     "1,400.0",
+     "2700",
+     "1,72,940",
+     "7,310",
+     "16633",
+     "2,94,870",
+     "42,110",
+     "38,640",
+     "2,21,700",
+     "1,99,150",
+     "R. Menon"
+    ],
+    [
+     "31/07/2026",
+     "29,105.4",
+     "1,400",
+     "2,700",
+     "1,70,330",
+     "7,240",
+     "16,633",
+     "2,98,120",
+     "41,905.6",
+     "38,640",
+     "219950",
+     "1,99,150",
+     "R. Menon"
+    ],
+    [
+     "30-Sep-26",
+     "29,105.4",
+     "1,400.0",
+     "2,700",
+     "1,72,940",
+     "7275",
+     "16633",
+     "2,98,120",
+     "41,905.6",
+     "38,640",
+     "219950",
+     "1,95,480",
+     "S. Iyer"
+    ],
+    [
+     "31/07/2026",
+     "28,760",
+     "1,400.0",
+     "2700",
+     "171860.5",
+     "7,240",
+     "16,633",
+     "2,98,120",
+     "42,110",
+     "38,115",
+     "2,21,700",
+     "1,99,150",
+     "S. Iyer"
+    ],
+    [
+     "30-Sep-26",
+     "28,760",
+     "1400",
+     "2,700",
+     "1,70,330",
+     "7275",
+     "16633",
+     "296440",
+     "41,905.6",
+     "38,115",
+     "2,18,400",
+     "1,95,480",
+     "R. Menon"
+    ],
+    [
+     "31/07/2026",
+     "29,105.4",
+     "1,400",
+     "2,700",
+     "1,72,940",
+     "7,240",
+     "16,633",
+     "2,98,120",
+     "41,905.6",
+     "39,210",
+     "2,18,400",
+     "1,99,150",
+     "R. Menon"
+    ],
+    [
+     "2026-08-31",
+     "29,105.4",
+     "1400",
+     "2,700",
+     "1,70,330",
+     "7,310",
+     "16,633",
+     "2,98,120",
+     "41,905.6",
+     "38,640",
+     "2,21,700",
+     "1,99,150",
+     "R. Menon"
+    ],
+    [
+     "31/07/2026",
+     "29,412",
+     "1,400.0",
+     "2700",
+     "171860.5",
+     "7275",
+     "16633",
+     "2,98,120",
+     "42,110",
+     "38,640",
+     "219950",
+     "1,95,480",
+     "R. Menon"
+    ],
+    [
+     "30-Sep-26",
+     "29,412",
+     "1400",
+     "2,700",
+     "1,72,940",
+     "7275",
+     "16633",
+     "2,94,870",
+     "42,110",
+     "38,640",
+     "2,21,700",
+     "197200",
+     "R. Menon"
+    ]
+   ]
+  },
+  {
+   "file": "Collections_Tracker.xlsx",
+   "system": "Collections tracker",
+   "owner": "Collections",
+   "rows": 390000,
+   "columns": [
+    {
+     "name": "LAN",
+     "status": "mapped",
+     "target": "loan",
+     "samples": [
+      "LN0048812907",
+      "48813544",
+      "LN-0051120038",
+      "LN0039917702"
+     ]
+    },
+    {
+     "name": "BKT",
+     "status": "mapped",
+     "target": "sma_bucket",
+     "samples": [
+      "X",
+      "0-30",
+      "Bkt1",
+      "31-60",
+      "B2",
+      "61-90",
+      "90+",
+      "NPA"
+     ]
+    },
+    {
+     "name": "DEMAND",
+     "status": "mapped",
+     "target": "demand_due",
+     "samples": [
+      "18,450",
+      "6200",
+      "Rs. 3,150",
+      "42,105.50"
+     ]
+    },
+    {
+     "name": "COLLN",
+     "status": "mapped",
+     "target": "amount_collected",
+     "samples": [
+      "18,450",
+      "0",
+      "3150",
+      "20,000",
+      "NIL"
+     ]
+    },
+    {
+     "name": "NACH_PRES",
+     "status": "mapped",
+     "target": "total_presentations",
+     "samples": [
+      "1",
+      "1",
+      "2",
+      "0"
+     ]
+    },
+    {
+     "name": "NACH_BOUNCE",
+     "status": "mapped",
+     "target": "bounced_presentations",
+     "samples": [
+      "0",
+      "1",
+      "1",
+      "0",
+      ""
+     ]
+    },
+    {
+     "name": "AGENCY_CD",
+     "status": "review",
+     "reason": "no approved concept for collection agency yet",
+     "samples": [
+      "AG-014",
+      "AG-102",
+      "INHOUSE",
+      ""
+     ]
+    },
+    {
+     "name": "PTP_DT",
+     "status": "review",
+     "reason": "promise-to-pay date has no ontology term yet",
+     "samples": [
+      "",
+      "05/10/26",
+      "2026-10-12",
+      "next wk"
+     ]
+    },
+    {
+     "name": "FIELD_REMARKS",
+     "status": "drop",
+     "reason": "free text",
+     "samples": [
+      "cust not available, will pay next wk",
+      "paid at branch",
+      "shifted, new addr reqd",
+      ""
+     ]
+    }
+   ],
+   "sample": [
+    [
+     "LN-0051120038",
+     "B2",
+     "6200",
+     "20,000",
+     "2",
+     "",
+     "AG-014",
+     "next wk",
+     "shifted, new addr reqd"
+    ],
+    [
+     "LN0048812907",
+     "0-30",
+     "42,105.50",
+     "NIL",
+     "0",
+     "0",
+     "INHOUSE",
+     "",
+     "cust not available, will pay next wk"
+    ],
+    [
+     "LN-0051120038",
+     "31-60",
+     "18,450",
+     "3150",
+     "0",
+     "1",
+     "INHOUSE",
+     "05/10/26",
+     "paid at branch"
+    ],
+    [
+     "LN-0051120038",
+     "61-90",
+     "Rs. 3,150",
+     "18,450",
+     "2",
+     "0",
+     "INHOUSE",
+     "next wk",
+     "shifted, new addr reqd"
+    ],
+    [
+     "LN0039917702",
+     "61-90",
+     "6200",
+     "20,000",
+     "1",
+     "0",
+     "INHOUSE",
+     "2026-10-12",
+     "cust not available, will pay next wk"
+    ],
+    [
+     "LN-0051120038",
+     "90+",
+     "42,105.50",
+     "0",
+     "2",
+     "0",
+     "AG-102",
+     "05/10/26",
+     "paid at branch"
+    ],
+    [
+     "LN0048812907",
+     "NPA",
+     "Rs. 3,150",
+     "18,450",
+     "1",
+     "",
+     "AG-014",
+     "05/10/26",
+     "shifted, new addr reqd"
+    ],
+    [
+     "LN0048812907",
+     "90+",
+     "18,450",
+     "NIL",
+     "2",
+     "",
+     "AG-014",
+     "2026-10-12",
+     "cust not available, will pay next wk"
+    ],
+    [
+     "LN-0051120038",
+     "0-30",
+     "Rs. 3,150",
+     "18,450",
+     "1",
+     "1",
+     "AG-014",
+     "next wk",
+     "paid at branch"
+    ],
+    [
+     "48813544",
+     "NPA",
+     "Rs. 3,150",
+     "20,000",
+     "0",
+     "1",
+     "INHOUSE",
+     "2026-10-12",
+     "paid at branch"
+    ],
+    [
+     "LN0039917702",
+     "NPA",
+     "18,450",
+     "NIL",
+     "1",
+     "0",
+     "INHOUSE",
+     "",
+     ""
+    ],
+    [
+     "LN0048812907",
+     "NPA",
+     "18,450",
+     "NIL",
+     "2",
+     "0",
+     "AG-014",
+     "next wk",
+     ""
+    ]
+   ]
+  },
+  {
+   "file": "Channels_Service_MIS.csv",
+   "system": "Channels and service MIS",
+   "owner": "Operations",
+   "rows": 86000,
+   "columns": [
+    {
+     "name": "MTH",
+     "status": "mapped",
+     "target": "reporting_month_end",
+     "samples": [
+      "Sep-26",
+      "2026-09",
+      "09/2026"
+     ]
+    },
+    {
+     "name": "BR_CD",
+     "status": "mapped",
+     "target": "branch",
+     "samples": [
+      "0412",
+      "BR-0233",
+      "0705",
+      "DIGITAL"
+     ]
+    },
+    {
+     "name": "CHNL",
+     "status": "mapped",
+     "target": "channel",
+     "samples": [
+      "BR",
+      "Branch",
+      "ATM",
+      "NETBNK",
+      "INB",
+      "MB",
+      "Mobile",
+      "UPI",
+      "CC"
+     ]
+    },
+    {
+     "name": "TXN_CNT",
+     "status": "mapped",
+     "target": "total_transactions",
+     "samples": [
+      "1,84,220",
+      "96000",
+      "12,45,870",
+      "3.2 L"
+     ]
+    },
+    {
+     "name": "COMPL_CNT",
+     "status": "mapped",
+     "target": "complaints_received",
+     "samples": [
+      "14",
+      "3",
+      "41",
+      "0"
+     ]
+    },
+    {
+     "name": "FRAUD_AMT",
+     "status": "mapped",
+     "target": "fraud_loss_amount",
+     "samples": [
+      "0",
+      "0.00",
+      "1,25,000",
+      "48,500.00"
+     ]
+    },
+    {
+     "name": "HEADCOUNT",
+     "status": "mapped",
+     "target": "employees_count",
+     "samples": [
+      "18",
+      "22",
+      "",
+      "9"
+     ]
+    },
+    {
+     "name": "TEMP_CALC",
+     "status": "drop",
+     "reason": "scratch column",
+     "samples": [
+      "#REF!",
+      "0",
+      ""
+     ]
+    }
+   ],
+   "sample": [
+    [
+     "Sep-26",
+     "BR-0233",
+     "ATM",
+     "3.2 L",
+     "3",
+     "1,25,000",
+     "22",
+     "0"
+    ],
+    [
+     "2026-09",
+     "0705",
+     "INB",
+     "1,84,220",
+     "0",
+     "1,25,000",
+     "18",
+     "0"
+    ],
+    [
+     "09/2026",
+     "BR-0233",
+     "ATM",
+     "1,84,220",
+     "0",
+     "0",
+     "9",
+     "#REF!"
+    ],
+    [
+     "2026-09",
+     "0412",
+     "NETBNK",
+     "96000",
+     "41",
+     "0.00",
+     "22",
+     ""
+    ],
+    [
+     "09/2026",
+     "DIGITAL",
+     "CC",
+     "96000",
+     "0",
+     "0.00",
+     "",
+     "0"
+    ],
+    [
+     "Sep-26",
+     "0705",
+     "CC",
+     "3.2 L",
+     "41",
+     "48,500.00",
+     "9",
+     "0"
+    ],
+    [
+     "09/2026",
+     "0412",
+     "UPI",
+     "96000",
+     "0",
+     "0",
+     "22",
+     "#REF!"
+    ],
+    [
+     "2026-09",
+     "0705",
+     "BR",
+     "96000",
+     "14",
+     "48,500.00",
+     "",
+     "0"
+    ],
+    [
+     "Sep-26",
+     "DIGITAL",
+     "ATM",
+     "3.2 L",
+     "3",
+     "1,25,000",
+     "22",
+     "0"
+    ],
+    [
+     "09/2026",
+     "BR-0233",
+     "INB",
+     "1,84,220",
+     "3",
+     "0.00",
+     "18",
+     "#REF!"
+    ],
+    [
+     "Sep-26",
+     "BR-0233",
+     "Branch",
+     "12,45,870",
+     "41",
+     "0",
+     "9",
+     ""
+    ],
+    [
+     "2026-09",
+     "0412",
+     "CC",
+     "12,45,870",
+     "14",
+     "0.00",
+     "9",
+     "#REF!"
+    ]
+   ]
+  }
+ ],
+ "conflicts": [
+  {
+   "node": "gnpa_ratio",
+   "question": "What is our NPA ratio?",
+   "answers": [
+    {
+     "who": "Collections",
+     "definition": "Loans more than 60 days past due, as a share of the portfolio",
+     "factor": 1.62
+    },
+    {
+     "who": "Finance",
+     "definition": "Facilities more than 90 days past due, counted facility by facility",
+     "factor": 0.91
+    },
+    {
+     "who": "Risk",
+     "definition": "RBI norm: 90 days overdue, out-of-order accounts and crop-season rules, classified borrower-wise",
+     "approved": true
+    }
+   ]
+  },
+  {
+   "node": "nim",
+   "question": "What is our net interest margin?",
+   "answers": [
+    {
+     "who": "Treasury",
+     "definition": "Net interest income over average total assets",
+     "expr": "annualise(nii) / avg_total_assets"
+    },
+    {
+     "who": "Investor deck",
+     "definition": "Net interest income over closing loans and investments",
+     "expr": "annualise(nii) / (gross_advances + investments)"
+    },
+    {
+     "who": "Finance",
+     "definition": "Net interest income over average interest-earning assets",
+     "approved": true
+    }
+   ]
+  },
+  {
+   "node": "cost_to_income",
+   "question": "What is our cost-to-income ratio?",
+   "answers": [
+    {
+     "who": "Business units",
+     "definition": "Operating cost over income, leaving out treasury gains",
+     "expr": "operating_expenses / (total_income - treasury_income)"
+    },
+    {
+     "who": "Operations",
+     "definition": "Operating cost over net interest income only",
+     "expr": "operating_expenses / nii"
+    },
+    {
+     "who": "Finance",
+     "definition": "Operating expenses over net total income",
+     "approved": true
+    }
+   ]
+  }
+ ],
+ "cleanups": [
+  {
+   "from": "Sub Std",
+   "to": "SUBSTANDARD",
+   "node": "asset_class"
+  },
+  {
+   "from": "DBT-2",
+   "to": "DOUBTFUL",
+   "node": "asset_class"
+  },
+  {
+   "from": "sma 2",
+   "to": "SMA-2",
+   "node": "sma_bucket"
+  },
+  {
+   "from": "Bkt1",
+   "to": "SMA-0",
+   "node": "sma_bucket"
+  },
+  {
+   "from": "RLLR",
+   "to": "EBLR",
+   "node": "rate_benchmark"
+  },
+  {
+   "from": "MCLR-1Y",
+   "to": "MCLR",
+   "node": "rate_benchmark"
+  },
+  {
+   "from": "H/L",
+   "to": "Home Loans",
+   "node": "product"
+  },
+  {
+   "from": "SBA",
+   "to": "SAVINGS",
+   "node": "deposit_type"
+  },
+  {
+   "from": "FD",
+   "to": "TERM",
+   "node": "deposit_type"
+  },
+  {
+   "from": "30.06.26",
+   "to": "2026-06-30",
+   "node": "reporting_month_end"
+  },
+  {
+   "from": "Rs. 3,12,400",
+   "to": "312400.00",
+   "node": "gross_advances"
+  },
+  {
+   "from": "9.8 L",
+   "to": "980000.00",
+   "node": "gross_advances"
+  },
+  {
+   "from": "8.65%",
+   "to": "0.0865",
+   "node": "yield_on_advances"
+  },
+  {
+   "from": "Pvt Ltd",
+   "to": "WHOLESALE",
+   "node": "depositor_category"
+  },
+  {
+   "from": "NETBNK",
+   "to": "INTERNET",
+   "node": "channel"
+  },
+  {
+   "from": "Avl for Sale",
+   "to": "AFS",
+   "node": "investment_category"
+  }
+ ]
+}

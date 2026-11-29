@@ -1,0 +1,148 @@
+name: Indian Bank Performance Ontology
+version: 0.1.0
+jurisdiction: IN
+applies_to: Scheduled commercial bank (excludes small finance banks, payments banks, RRBs, local area banks)
+semantic_view: BANK_ONTOLOGY.SEMANTIC.IN_BANK_SV
+base_schema: BANK_ONTOLOGY.BASE
+units:
+  amount: INR crore
+  ratio: fraction (0.045 means 4.5%)
+conventions:
+  annualise: >-
+    annualise(x) multiplies a flow by periods-per-year. In SQL this is written as
+    12 * SUM(monthly flow) / SUM(monthly average balance), which is correct at any
+    month-multiple grain (month, quarter, year).
+  nii_variance: >-
+    Change in NII is split into volume, rate and mix. The rate x volume cross-term is
+    allocated to mix.
+  verified: >-
+    rbi_text = read in RBI's own published text; secondary = confirmed only through a
+    search summary or commentary; unverified = attributed to RBI but written from general knowledge,
+    check before use; practice = a market convention with no regulatory definition.
+
+layers:
+  0: {name: Physical base, holds: Month-end tables in BANK_ONTOLOGY.BASE}
+  1: {name: Concepts, holds: "Entities, dimensions, RBI terms and policies"}
+  2: {name: Metrics, holds: "Atomic measures, driver metrics, headline metrics"}
+  3: {name: Driver graph, holds: "Formula, decomposition, causal and constraint edges"}
+
+kinds: [entity, dimension, term, policy, metric]
+
+tiers:
+  L0: Headline (what investors read first)
+  L1: Driver (explains a headline metric)
+  L2: Component (atomic measure read from tables)
+  L3: Operational (internal, mapped to a BIAN service domain)
+  X: External (market or macro, not controlled by the bank)
+
+natures:              # KPIOnto additivity, mapped in build.py
+  flow: additive                # sums across time and dimensions
+  stock: semi_additive          # sums across dimensions, never across dates
+  average: semi_additive
+  ratio: non_additive
+  rate: non_additive
+
+edge_types:
+  DERIVES:              {native: true,  meaning: A is an input to B (formula or definition)}
+  MEASURES:             {native: true,  meaning: A metric quantifies an entity}
+  CLASSIFIES:           {native: true,  meaning: A term or dimension labels an entity}
+  SCOPES:               {native: true,  meaning: A term bounds where a metric applies}
+  IDENTIFIED_BY:        {native: true,  meaning: An entity's key}
+  DECOMPOSES_INTO:      {native: false, meaning: An additive metric splits by a dimension}
+  INFLUENCES:           {native: false, meaning: "Causal, non-formula link with sign and lag"}
+  LEADING_INDICATOR_OF: {native: false, meaning: A moves before B}
+  CONSTRAINS:           {native: false, meaning: An RBI policy sets a limit on a metric}
+
+prefixes:
+  fibo-fbc-pas-caa: https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/ClientsAndAccounts/
+  fibo-fbc-dae-dbt: https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/
+  fibo-fbc-dae-cre: https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/CreditEvents/
+  fibo-fbc-fct-fse: https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/
+  fibo-loan-ln-ln: https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/Loans/
+  fibo-be-le-fbo: https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/FormalBusinessOrganizations/
+  fibo-ind-ir-ir: https://spec.edmcouncil.org/fibo/ontology/IND/InterestRates/InterestRates/
+  fibo-fnd-acc-cur: https://spec.edmcouncil.org/fibo/ontology/FND/Accounting/CurrencyAmount/
+  cmns-org: https://www.omg.org/spec/Commons/Organizations/
+
+sources:
+  iracp_2025:
+    authority: RBI
+    document: "Commercial Banks - Income Recognition, Asset Classification and Provisioning Directions, 2025 (RBI/DOR/2025-26/164)"
+    url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13146&Mode=0
+    as_of: 2026-10-01
+  ecl_2026:
+    authority: RBI
+    document: "Commercial Banks - Asset Classification, Provisioning and Income Recognition Directions, 2026 (expected credit loss; effective 1 April 2027)"
+    url: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13400
+    as_of: 2026-04-27
+  rsa_2025:
+    authority: RBI
+    document: "Resolution of Stressed Assets Directions, 2025 (consolidates the 7 June 2019 Prudential Framework)"
+    url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13145
+    as_of: 2025-11-28
+  capital_2025:
+    authority: RBI
+    document: "Commercial Banks - Prudential Norms on Capital Adequacy Directions, 2025 (RBI/DOR/2025-26/151)"
+    url: https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13159
+    as_of: 2026-10-07
+  alm_2025:
+    authority: RBI
+    document: "Commercial Banks - Asset Liability Management Directions, 2025 (RBI/DOR/2025-26/163); Chapter V LCR, Chapter VI NSFR"
+    url: https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13147
+    as_of: 2025-11-28
+  lcr_2025:
+    authority: RBI
+    document: "Amendments to the Liquidity Coverage Ratio framework (press release, 21 April 2025; effective 1 April 2026)"
+    url: https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=60260
+    as_of: 2025-04-21
+  crr_slr_2025:
+    authority: RBI
+    document: "Commercial Banks - Cash Reserve Ratio and Statutory Liquidity Ratio Directions, 2025 (RBI/DOR/2025-26/150)"
+    url: https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13160
+    as_of: 2026-11-27
+  psl_2025:
+    authority: RBI
+    document: "Priority Sector Lending - Targets and Classification Directions, 2025 (effective 1 April 2025)"
+    url: https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12799
+    as_of: 2026-09-11
+  pca_2021:
+    authority: RBI
+    document: "Prompt Corrective Action Framework for Scheduled Commercial Banks (RBI/2021-22/118, effective 1 January 2022)"
+    url: https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12186
+    as_of: 2021-11-02
+  conc_2025:
+    authority: RBI
+    document: "Commercial Banks - Concentration Risk Management Directions, 2025 (Large Exposures Framework)"
+    url: https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13152
+    as_of: 2026-10-01
+  harmonised:
+    authority: RBI
+    document: "Harmonised definitions of banking data elements, Technical Guidance Note Phase I"
+    url: https://www.rbi.org.in/scripts/bs_viewcontent.aspx?Id=3328
+    as_of: 2017-03-30
+  dicgc:
+    authority: DICGC / RBI
+    document: "A Guide to Deposit Insurance (DICGC)"
+    url: https://www.rbi.org.in/scripts/FS_FAQs.aspx?Id=64
+    as_of: 2020-02-04
+  basel_dis20:
+    authority: BCBS
+    document: "Basel Framework DIS20: Overview of risk management, key prudential metrics and RWA (template KM1)"
+    url: https://www.bis.org/committees/bcbs/basel-framework/81485/chapter.pdf
+    as_of: 2023-01-01
+  practice:
+    authority: Market practice
+    document: "Market convention (no regulatory definition; check the bank's own disclosure notes)"
+    url: null
+    as_of: 2026-11-29
+
+domains:
+  customer:      {name: Customer & Party,             steward: Customer data owner}
+  funding:       {name: Deposits & Funding,           steward: Head of liabilities}
+  advances:      {name: Advances & Credit,            steward: Head of lending}
+  asset_quality: {name: Asset Quality & Collections,  steward: Chief credit officer}
+  treasury:      {name: Treasury & ALM,               steward: Treasurer}
+  capital:       {name: Capital & Regulatory,         steward: Chief risk officer}
+  finance:       {name: Finance & Profitability,      steward: Chief financial officer}
+  operations:    {name: Channels & Operations,        steward: Chief operating officer}
+  macro:         {name: Market & Macro,               steward: ALCO / economics desk}

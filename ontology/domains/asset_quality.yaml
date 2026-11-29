@@ -1,0 +1,644 @@
+domain: asset_quality
+nodes:
+  # ---------- Layer 1: RBI terms ----------
+  - id: overdue
+    name: Overdue
+    kind: term
+    definition: Any amount due to the bank under a credit facility is overdue if it is not paid on the due date fixed by the bank.
+    synonyms: [Past Due]
+    source: {ref: iracp_2025, para: "5(8)", verified: rbi_text}
+
+  - id: days_past_due
+    name: Days Past Due
+    kind: term
+    definition: >-
+      Number of days since the oldest Overdue amount on a Loan fell due. It is counted at
+      day-end and drives both the SMA Bucket and NPA classification.
+    synonyms: [DPD]
+    binds: FACT_LOAN_POSITION.DAYS_PAST_DUE
+    source: {ref: iracp_2025, para: "31", verified: rbi_text}
+
+  - id: out_of_order
+    name: Out of Order
+    kind: term
+    definition: >-
+      A cash credit or overdraft account is out of order if (i) the balance stays above the
+      sanctioned limit or drawing power for 90 days, or (ii) there are no credits for 90
+      days, or (iii) credits do not cover the interest debited in the previous 90 days.
+    source: {ref: iracp_2025, para: "5(7)", verified: rbi_text}
+
+  - id: npa
+    name: Non-Performing Asset
+    kind: term
+    definition: >-
+      An asset that has ceased to generate income for the bank. A Loan becomes an NPA when:
+      term loan interest or principal is Overdue for more than 90 days; a cash credit or
+      overdraft is Out of Order; a bill is Overdue for more than 90 days; a short-duration
+      crop loan is Overdue for two crop seasons or a long-duration crop loan for one; or a
+      credit card minimum due is unpaid 90 days after the statement due date. Classification
+      is borrower-wise, not facility-wise.
+    synonyms: [NPA, Bad Loan, Non-Performing Loan, NPL]
+    fibo: fibo-fbc-dae-cre:DefaultEvent
+    equivalents:
+      - {framework: EBA, concept: Non-performing exposure (NPE), match: differs, why: "NPE also covers unlikely-to-pay exposures with no days-past-due trigger, and includes debt securities and off-balance-sheet items"}
+      - {framework: UBPR, concept: Noncurrent loans (90+ days past due plus nonaccrual), match: differs, why: "US nonaccrual status is judgement-based and there is no borrower-wise rule or crop-season rule"}
+    source: {ref: iracp_2025, para: "5(6), 42, 44", verified: rbi_text}
+
+  - id: sma
+    name: Special Mention Account
+    kind: term
+    definition: >-
+      A standard Loan showing early stress, tagged before it turns NPA. SMA-0 is 1 to 30
+      days Overdue, SMA-1 is 31 to 60 days and SMA-2 is 61 to 90 days. For cash credit and
+      overdraft, SMA-1 and SMA-2 are measured by how long the balance stays above the limit
+      or drawing power (31 to 60 and 61 to 90 days).
+    synonyms: [SMA, SMA-0, SMA-1, SMA-2, Early Stress]
+    equivalents:
+      - {framework: IFRS 9, concept: Stage 2 (significant increase in credit risk), match: differs, why: "Stage 2 uses a 30 DPD backstop plus forward-looking judgement; SMA is purely days-based"}
+    source: {ref: rsa_2025, verified: secondary}
+
+  - id: sma_bucket
+    name: SMA Bucket
+    kind: dimension
+    definition: "The Special Mention Account bucket of a standard Loan: Regular, SMA-0, SMA-1 or SMA-2."
+    synonyms: [DPD Bucket, Delinquency Bucket]
+    binds: FACT_LOAN_POSITION.SMA_BUCKET
+    source: {ref: rsa_2025, verified: secondary}
+
+  - id: asset_class
+    name: Asset Classification
+    kind: dimension
+    definition: "RBI's classification of a Loan: Standard, Sub-standard, Doubtful or Loss. The last three together are NPAs."
+    synonyms: [IRAC Status, Asset Class]
+    binds: FACT_LOAN_POSITION.ASSET_CLASS
+    source: {ref: iracp_2025, para: "5", verified: rbi_text}
+
+  - id: substandard_asset
+    name: Sub-standard Asset
+    kind: term
+    definition: An asset that has remained NPA for twelve months or less.
+    synonyms: [Substandard]
+    source: {ref: iracp_2025, para: "5(12)", verified: rbi_text}
+
+  - id: doubtful_asset
+    name: Doubtful Asset
+    kind: term
+    definition: >-
+      An asset that has remained in the Sub-standard category for twelve months. Provisioning
+      then depends on how long it has been doubtful: up to one year, one to three years, or
+      more than three years.
+    synonyms: [Doubtful, D1, D2, D3]
+    source: {ref: iracp_2025, para: "5(2), 91", verified: rbi_text}
+
+  - id: loss_asset
+    name: Loss Asset
+    kind: term
+    definition: An asset where loss has been identified by the bank, its auditors or RBI inspection but the amount has not been wholly written off.
+    source: {ref: iracp_2025, para: "5(5)", verified: rbi_text}
+
+  - id: provisioning_norms
+    name: Provisioning Norms
+    kind: policy
+    definition: >-
+      Minimum provisions by Asset Classification. Standard: 0.40% (0.25% for farm credit,
+      individual housing and SMEs; 1.00% commercial real estate; 0.75% CRE residential
+      housing). Sub-standard: 15% of outstanding, 25% if unsecured. Doubtful: 100% of the
+      unsecured portion, plus 25%, 40% or 100% of the secured portion for up to one year,
+      one to three years and over three years. Loss: 100%. No minimum Provision Coverage
+      Ratio is prescribed.
+    synonyms: [IRAC Provisioning, NPA Provisioning]
+    source: {ref: iracp_2025, para: "80-95", verified: rbi_text}
+
+  - id: income_recognition_npa
+    name: Income Recognition on NPAs
+    kind: policy
+    definition: >-
+      Interest on an NPA is recognised only when actually received. When a Loan turns NPA,
+      interest accrued and credited to income but not realised is reversed, and further
+      accrual stops.
+    synonyms: [Interest Reversal, Non-accrual]
+    source: {ref: iracp_2025, para: "124-133", verified: secondary}
+
+  - id: upgradation
+    name: Upgradation
+    kind: term
+    definition: An NPA may be upgraded to standard only when the entire arrears of interest and principal are paid by the Borrower, across all of the Borrower's facilities.
+    synonyms: [Upgrade]
+    source: {ref: iracp_2025, para: "69, 71", verified: rbi_text}
+
+  - id: technical_write_off
+    name: Technical Write-off
+    kind: term
+    definition: >-
+      An NPA removed from the balance sheet for accounting purposes while recovery efforts
+      continue. The bank may not show any remaining part of a partially written-off loan as
+      standard. Write-offs lower Gross NPA without any cash being recovered.
+    synonyms: [Prudential Write-off, TWO, AUCA]
+    source: {ref: iracp_2025, para: "72", verified: rbi_text}
+
+  - id: restructured_account
+    name: Restructured Account
+    kind: term
+    definition: >-
+      A Loan whose terms the bank has changed (tenor, rate, instalments) as a concession to
+      a Borrower in financial difficulty. Governed by the Resolution of Stressed Assets
+      Directions, which also set extra provisions.
+    synonyms: [Restructuring, Restructured Standard Asset]
+    source: {ref: rsa_2025, verified: unverified}
+
+  - id: slippage
+    name: Slippage
+    kind: term
+    definition: New accretion to NPAs during a period, that is, standard Loans that turned NPA.
+    synonyms: [Fresh Slippage, Fresh NPA Accretion]
+    source: {ref: harmonised, verified: secondary}
+
+  - id: ecl_framework
+    name: Expected Credit Loss Framework
+    kind: policy
+    definition: >-
+      From 1 April 2027 commercial banks provide for loans on an expected-loss basis in
+      three stages: Stage 1 (low credit risk), Stage 2 (significant increase in credit
+      risk) and Stage 3 (credit-impaired). The existing NPA classification is retained
+      alongside staging, prudential floors apply, and the one-time capital impact may be
+      spread over four years. Until then the Provisioning Norms above apply.
+    synonyms: [ECL, Stage 1, Stage 2, Stage 3]
+    equivalents:
+      - {framework: IFRS 9, concept: Expected credit loss impairment, match: differs, why: RBI adds prudential provision floors and keeps the 90-day NPA norm}
+    source: {ref: ecl_2026, verified: secondary}
+
+  # ---------- Layer 2: atomic ----------
+  - id: opening_gross_npa
+    name: Opening Gross NPA
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Gross NPA at the start of the period.
+    measures: loan
+    source: {ref: practice, verified: unverified}
+
+  - id: slippages
+    name: Slippages
+    kind: metric
+    tier: L1
+    nature: flow
+    unit: inr_crore
+    direction: lower_is_better
+    definition: Outstanding balance of standard Loans that turned NPA during the period.
+    synonyms: [Fresh Slippages, Additions to NPA]
+    measures: loan
+    dims: [customer_segment, product, sector, geography]
+    bian: DelinquentAccountHandling
+    source: {ref: harmonised, verified: secondary}
+
+  - id: upgrades
+    name: Upgrades
+    kind: metric
+    tier: L1
+    nature: flow
+    unit: inr_crore
+    direction: higher_is_better
+    definition: NPA balances returned to standard in the period under the Upgradation rule.
+    synonyms: [Upgradations]
+    measures: loan
+    source: {ref: iracp_2025, para: "69", verified: rbi_text}
+
+  - id: recoveries
+    name: Recoveries
+    kind: metric
+    tier: L1
+    nature: flow
+    unit: inr_crore
+    direction: higher_is_better
+    definition: Cash recovered against NPA balances in the period (excluding recoveries from upgraded accounts).
+    synonyms: [Cash Recoveries]
+    measures: loan
+    bian: Collections
+    source: {ref: practice, verified: unverified}
+
+  - id: write_offs
+    name: Write-offs
+    kind: metric
+    tier: L1
+    nature: flow
+    unit: inr_crore
+    direction: context
+    definition: NPA balances written off in the period, including Technical Write-offs.
+    measures: loan
+    source: {ref: iracp_2025, para: "72", verified: rbi_text}
+
+  - id: npa_provisions_held
+    name: Provisions Held against NPAs
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Cumulative specific provisions held against NPA balances at the Reporting Month End.
+    synonyms: [NPA Provisions, Specific Provisions]
+    measures: loan
+    source: {ref: iracp_2025, para: "5(9)", verified: rbi_text}
+
+  - id: technical_write_offs_outstanding
+    name: Technical Write-offs Outstanding
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Accumulated balance of technically written-off accounts still under recovery.
+    synonyms: [AUCA Balance]
+    measures: loan
+    source: {ref: practice, verified: unverified}
+
+  - id: opening_standard_advances
+    name: Opening Standard Advances
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Standard (non-NPA) Gross Advances at the start of the period.
+    measures: loan
+    source: {ref: practice, verified: unverified}
+
+  - id: sma1_amount
+    name: SMA-1 Balance
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Outstanding balance of Loans in the SMA-1 bucket (31 to 60 days).
+    measures: loan
+    dims: [customer_segment, product]
+    source: {ref: rsa_2025, verified: secondary}
+
+  - id: sma2_amount
+    name: SMA-2 Balance
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Outstanding balance of Loans in the SMA-2 bucket (61 to 90 days).
+    measures: loan
+    dims: [customer_segment, product]
+    source: {ref: rsa_2025, verified: secondary}
+
+  - id: restructured_standard_advances
+    name: Restructured Standard Advances
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Outstanding balance of Restructured Accounts still classified as standard.
+    measures: loan
+    source: {ref: rsa_2025, verified: unverified}
+
+  - id: demand_due
+    name: Demand Due
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Instalments and interest that fell due for collection in the period.
+    synonyms: [Current Demand, Billing]
+    measures: loan
+    bian: Collections
+    source: {ref: practice, verified: unverified}
+
+  - id: amount_collected
+    name: Amount Collected
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Amount collected against Demand Due in the period.
+    measures: loan
+    bian: Collections
+    source: {ref: practice, verified: unverified}
+
+  - id: total_presentations
+    name: Repayment Presentations
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: count
+    definition: Number of auto-debit instructions (NACH or standing instruction) presented for repayment in the period.
+    measures: loan
+    bian: DirectDebit
+    source: {ref: practice, verified: unverified}
+
+  - id: bounced_presentations
+    name: Bounced Presentations
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: count
+    definition: Number of Repayment Presentations returned unpaid.
+    measures: loan
+    bian: DirectDebit
+    source: {ref: practice, verified: unverified}
+
+  - id: opening_delinquent_balance
+    name: Opening Delinquent Balance
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Balance of Loans that were 1 to 90 days Overdue at the start of each month. Summed over months when a period spans several, so roll and cure rates are monthly averages.
+    measures: loan
+    dims: [sma_bucket]
+    source: {ref: practice, verified: unverified}
+
+  - id: rolled_forward_balance
+    name: Rolled-forward Balance
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Part of the Opening Delinquent Balance that moved to a worse SMA Bucket or to NPA by the end of the period.
+    measures: loan
+    dims: [sma_bucket]
+    source: {ref: practice, verified: unverified}
+
+  - id: cured_balance
+    name: Cured Balance
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Part of the Opening Delinquent Balance that returned to Regular (no Overdue amount) by the end of the period.
+    measures: loan
+    dims: [sma_bucket]
+    source: {ref: practice, verified: unverified}
+
+  # ---------- Layer 2: derived ----------
+  - id: npa_reductions
+    name: NPA Reductions
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    formula: upgrades + recoveries + write_offs
+    definition: Upgrades plus Recoveries plus Write-offs in the period.
+    measures: loan
+    source: {ref: practice, verified: unverified}
+
+  - id: gross_npa
+    name: Gross NPA
+    kind: metric
+    tier: L1
+    nature: stock
+    unit: inr_crore
+    direction: lower_is_better
+    formula: opening_gross_npa + slippages - npa_reductions
+    neg: [npa_reductions]
+    definition: >-
+      Outstanding balance of all Loans classified as NPA at the Reporting Month End, before
+      provisions. It moves by the identity: opening balance plus Slippages less Upgrades,
+      Recoveries and Write-offs.
+    synonyms: [GNPA, Gross Non-Performing Assets]
+    measures: loan
+    dims: [customer_segment, product, sector, geography]
+    source: {ref: iracp_2025, para: "42", verified: rbi_text}
+
+  - id: net_npa
+    name: Net NPA
+    kind: metric
+    tier: L1
+    nature: stock
+    unit: inr_crore
+    direction: lower_is_better
+    formula: gross_npa - npa_provisions_held
+    neg: [npa_provisions_held]
+    definition: >-
+      Gross NPA less Provisions Held against NPAs. RBI's full computation also deducts
+      interest suspense, claims received from DICGC or ECGC, part payments kept in suspense
+      and floating provisions used for this purpose; those are not modelled here.
+    synonyms: [NNPA, Net Non-Performing Assets]
+    measures: loan
+    source: {ref: iracp_2025, verified: secondary}
+
+  - id: gnpa_ratio
+    name: Gross NPA Ratio
+    kind: metric
+    tier: L0
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: gross_npa / gross_advances
+    definition: >-
+      Gross NPA as a share of Gross Advances at the Reporting Month End. The headline
+      measure of loan-book stress in India.
+    synonyms: [GNPA %, Gross NPA %, GNPA Ratio, Bad Loan Ratio]
+    dims: [customer_segment, product, sector, geography]
+    equivalents:
+      - {framework: EBA, concept: NPL ratio / NPE ratio, match: differs, why: "NPE adds unlikely-to-pay exposures and a wider exposure base"}
+      - {framework: UBPR, concept: Noncurrent loans and leases to gross loans and leases, match: differs, why: "90+ DPD plus nonaccrual; no borrower-wise classification"}
+    source: {ref: iracp_2025, verified: secondary}
+
+  - id: nnpa_ratio
+    name: Net NPA Ratio
+    kind: metric
+    tier: L0
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: net_npa / net_advances
+    definition: >-
+      Net NPA as a share of Net Advances. It is the asset-quality trigger in RBI's Prompt
+      Corrective Action framework.
+    synonyms: [NNPA %, Net NPA %]
+    source: {ref: pca_2021, para: "Annex C, footnote 3", verified: rbi_text}
+
+  - id: pcr
+    name: Provision Coverage Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: npa_provisions_held / gross_npa
+    definition: >-
+      The ratio of provisioning to Gross NPA. It shows the funds a bank has set aside to
+      cover loan losses. This version excludes Technical Write-offs.
+    synonyms: [PCR, Coverage Ratio, PCR excluding TWO]
+    equivalents:
+      - {framework: EBA, concept: NPL coverage ratio, match: differs, why: Denominator is non-performing exposures}
+      - {framework: UBPR, concept: Allowance for credit losses to noncurrent loans, match: differs, why: "US allowance covers the whole book under CECL, not only impaired loans"}
+    source: {ref: iracp_2025, para: "5(9)", verified: rbi_text}
+
+  - id: pcr_incl_two
+    name: Provision Coverage Ratio including Technical Write-offs
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: (npa_provisions_held + technical_write_offs_outstanding) / (gross_npa + technical_write_offs_outstanding)
+    definition: Provision Coverage Ratio with Technical Write-offs Outstanding added to both provisions and Gross NPA. Most banks headline this version.
+    synonyms: [PCR including TWO, PCR incl. AUCA]
+    source: {ref: practice, verified: unverified}
+
+  - id: slippage_ratio
+    name: Slippage Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: annualise(slippages) / opening_standard_advances
+    definition: >-
+      Annualised Slippages as a share of Opening Standard Advances. Some banks divide by
+      opening or average Gross Advances instead; check the disclosure note.
+    synonyms: [Fresh Slippage Ratio, Gross Slippage Ratio]
+    source: {ref: practice, verified: unverified}
+
+  - id: recovery_upgrade_rate
+    name: Recovery and Upgrade Rate
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: annualise(recoveries + upgrades) / opening_gross_npa
+    definition: Annualised Recoveries and Upgrades as a share of Opening Gross NPA.
+    source: {ref: practice, verified: unverified}
+
+  - id: sma1_ratio
+    name: SMA-1 Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: sma1_amount / gross_advances
+    definition: SMA-1 Balance as a share of Gross Advances.
+    source: {ref: rsa_2025, verified: secondary}
+
+  - id: sma2_ratio
+    name: SMA-2 Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: sma2_amount / gross_advances
+    definition: SMA-2 Balance as a share of Gross Advances. The nearest early-warning signal for Slippages.
+    source: {ref: rsa_2025, verified: secondary}
+
+  - id: restructured_ratio
+    name: Restructured Book Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: restructured_standard_advances / gross_advances
+    definition: Restructured Standard Advances as a share of Gross Advances.
+    source: {ref: practice, verified: unverified}
+
+  - id: stressed_assets_ratio
+    name: Stressed Assets Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: (gross_npa + restructured_standard_advances) / gross_advances
+    definition: Gross NPA plus Restructured Standard Advances as a share of Gross Advances.
+    source: {ref: practice, verified: unverified}
+
+  # ---------- Layer 2: operational ----------
+  - id: collection_efficiency
+    name: Collection Efficiency
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: amount_collected / demand_due
+    definition: Amount Collected as a share of Demand Due in the period.
+    synonyms: [CE]
+    bian: Collections
+    dims: [customer_segment, product, geography]
+    source: {ref: practice, verified: unverified}
+
+  - id: bounce_rate
+    name: Bounce Rate
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: bounced_presentations / total_presentations
+    definition: Share of Repayment Presentations returned unpaid.
+    synonyms: [NACH Bounce Rate, ECS Bounce Rate]
+    bian: DirectDebit
+    source: {ref: practice, verified: unverified}
+
+  - id: roll_rate
+    name: Roll Rate
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: rolled_forward_balance / opening_delinquent_balance
+    definition: Share of the Opening Delinquent Balance that moved to a worse bucket in the period. Read it per SMA Bucket.
+    synonyms: [Flow Rate, Roll-forward Rate]
+    bian: DelinquentAccountHandling
+    dims: [sma_bucket, product]
+    source: {ref: practice, verified: unverified}
+
+  - id: cure_rate
+    name: Cure Rate
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: cured_balance / opening_delinquent_balance
+    definition: Share of the Opening Delinquent Balance that returned to Regular in the period.
+    synonyms: [Roll-back Rate]
+    bian: DelinquentAccountHandling
+    dims: [sma_bucket, product]
+    source: {ref: practice, verified: unverified}
+
+edges:
+  - {from: asset_class, to: loan, type: CLASSIFIES}
+  - {from: sma_bucket, to: loan, type: CLASSIFIES}
+  - {from: overdue, to: days_past_due, type: DERIVES}
+  - {from: days_past_due, to: sma, type: DERIVES}
+  - {from: days_past_due, to: npa, type: DERIVES}
+  - {from: out_of_order, to: npa, type: DERIVES}
+  - {from: npa, to: substandard_asset, type: DERIVES}
+  - {from: substandard_asset, to: doubtful_asset, type: DERIVES}
+  - {from: npa, to: loss_asset, type: DERIVES}
+  - {from: npa, to: slippage, type: DERIVES}
+  - {from: slippage, to: slippages, type: DERIVES}
+  - {from: upgradation, to: upgrades, type: DERIVES}
+  - {from: technical_write_off, to: write_offs, type: DERIVES}
+  - {from: technical_write_off, to: technical_write_offs_outstanding, type: DERIVES}
+  - {from: sma, to: sma1_amount, type: DERIVES}
+  - {from: sma, to: sma2_amount, type: DERIVES}
+  - {from: restructured_account, to: restructured_standard_advances, type: DERIVES}
+  - {from: provisioning_norms, to: npa_provisions_held, type: DERIVES}
+  - {from: provisioning_norms, to: provisions_npa, type: DERIVES}
+  - {from: ecl_framework, to: provisions_npa, type: INFLUENCES, sign: "+", lag_months: "from 2027-04",
+     mechanism: "Expected-loss provisioning brings provisions forward to Stage 1 and Stage 2 loans, which the current norms provide at 0.25% to 1%.", evidence: hypothesis}
+  - {from: income_recognition_npa, to: interest_income_advances, type: SCOPES}
+  - {from: slippages, to: interest_income_advances, type: INFLUENCES, sign: "-", lag_months: "0",
+     mechanism: "When a loan slips, unrealised interest already booked is reversed and accrual stops.", evidence: rule}
+  - {from: slippages, to: provisions_npa, type: INFLUENCES, sign: "+", lag_months: "0",
+     mechanism: "New sub-standard assets need at least 15% provision (25% if unsecured).", evidence: rule}
+  - {from: sma1_ratio, to: sma2_ratio, type: LEADING_INDICATOR_OF, lead_months: "1"}
+  - {from: sma2_ratio, to: slippages, type: LEADING_INDICATOR_OF, lead_months: "1-2"}
+  - {from: roll_rate, to: slippages, type: LEADING_INDICATOR_OF, lead_months: "1-3"}
+  - {from: bounce_rate, to: sma1_ratio, type: LEADING_INDICATOR_OF, lead_months: "1-2"}
+  - {from: collection_efficiency, to: roll_rate, type: INFLUENCES, sign: "-", lag_months: "0-1",
+     mechanism: "Uncollected demand stays Overdue and rolls into the next bucket.", evidence: hypothesis}
+  - {from: cure_rate, to: upgrades, type: INFLUENCES, sign: "+", lag_months: "0-3",
+     mechanism: "Collection teams that cure early-bucket accounts also bring NPAs back to standard.", evidence: hypothesis}
+  - {from: pcr, to: credit_cost, type: INFLUENCES, sign: "-", lag_months: "3-12",
+     mechanism: "A well-provided NPA stock needs less ageing provision as assets move from sub-standard to doubtful.", evidence: hypothesis}
+  - {from: write_offs, to: gnpa_ratio, type: INFLUENCES, sign: "-", lag_months: "0",
+     mechanism: "Write-offs cut Gross NPA without cash recovery. Check them before reading a falling GNPA ratio as improvement.", evidence: rule}

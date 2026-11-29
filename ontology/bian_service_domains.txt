@@ -1,0 +1,21 @@
+# BIAN service domain names used by this ontology.
+# Each was checked against the semantic API file names in github.com/bian-official/public (releases 12 to 14) on 2026-11-29.
+AssetAndLiabilityManagement
+BranchLocationManagement
+BusinessUnitManagement
+ChannelActivityAnalysis
+CollateralAssetAdministration
+Collections
+CorporateTreasury
+CurrentAccount
+CustomerCaseManagement
+CustomerRelationshipManagement
+DelinquentAccountHandling
+DirectDebit
+FinancialAccounting
+FraudResolution
+Loan
+PartyLifecycleManagement
+RegulatoryCompliance
+TermDeposit
+Underwriting

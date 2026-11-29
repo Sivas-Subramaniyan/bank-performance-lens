@@ -1,0 +1,116 @@
+domain: macro
+nodes:
+  - id: rbi
+    name: Reserve Bank of India
+    kind: entity
+    definition: India's central bank and banking regulator. It sets the Repo Rate and the prudential rules this ontology encodes.
+    synonyms: [RBI, Central Bank]
+    fibo: fibo-fbc-fct-fse:CentralBank
+    source: {ref: practice, verified: unverified}
+
+  - id: repo_rate
+    name: Repo Rate
+    kind: metric
+    tier: X
+    nature: rate
+    unit: percent
+    definition: >-
+      The rate at which RBI lends overnight to banks against government securities. It is
+      the policy rate set by the Monetary Policy Committee and the usual benchmark for EBLR
+      loans. Read the current value from RBI; it is not stored in this ontology.
+    synonyms: [Policy Rate, Policy Repo Rate]
+    fibo: fibo-ind-ir-ir:ReferenceInterestRate
+    source: {ref: practice, verified: unverified}
+
+  - id: gsec_10y_yield
+    name: 10-year Government Security Yield
+    kind: metric
+    tier: X
+    nature: rate
+    unit: percent
+    definition: Market yield on the benchmark 10-year Government of India bond.
+    synonyms: [10Y G-Sec, Benchmark Yield]
+    source: {ref: practice, verified: unverified}
+
+  - id: cpi_inflation
+    name: CPI Inflation
+    kind: metric
+    tier: X
+    nature: rate
+    unit: percent
+    definition: Year-on-year change in the all-India Consumer Price Index. RBI's inflation target is defined on it.
+    synonyms: [Retail Inflation, Headline Inflation]
+    source: {ref: practice, verified: unverified}
+
+  - id: gdp_growth
+    name: Real GDP Growth
+    kind: metric
+    tier: X
+    nature: rate
+    unit: percent
+    definition: Year-on-year growth in India's real gross domestic product.
+    source: {ref: practice, verified: unverified}
+
+  - id: system_credit_growth
+    name: System Credit Growth
+    kind: metric
+    tier: X
+    nature: rate
+    unit: percent
+    definition: Year-on-year growth in bank credit of all scheduled commercial banks (RBI fortnightly data).
+    synonyms: [Industry Loan Growth]
+    source: {ref: practice, verified: unverified}
+
+  - id: system_deposit_growth
+    name: System Deposit Growth
+    kind: metric
+    tier: X
+    nature: rate
+    unit: percent
+    definition: Year-on-year growth in aggregate deposits of all scheduled commercial banks (RBI fortnightly data).
+    source: {ref: practice, verified: unverified}
+
+  - id: system_liquidity
+    name: System Liquidity
+    kind: metric
+    tier: X
+    nature: stock
+    unit: inr_crore
+    definition: Net surplus liquidity in the banking system, measured by what RBI absorbs through its Liquidity Adjustment Facility. Positive is surplus; negative is deficit.
+    synonyms: [LAF Balance, Banking System Liquidity]
+    source: {ref: practice, verified: unverified}
+
+  - id: share_price
+    name: Share Price
+    kind: metric
+    tier: X
+    nature: rate
+    unit: inr
+    definition: Closing market price of one equity share of the Bank.
+    source: {ref: practice, verified: unverified}
+
+edges:
+  - {from: cpi_inflation, to: repo_rate, type: INFLUENCES, sign: "+", lag_months: "3-6",
+     mechanism: "RBI raises the policy rate when inflation runs above target and cuts when it falls.", evidence: hypothesis}
+  - {from: repo_rate, to: yield_on_advances, type: INFLUENCES, sign: "+", lag_months: "0-3",
+     mechanism: "EBLR loans reprice within three months of a Repo Rate change. The effect scales with EBLR Loan Share.", evidence: rule}
+  - {from: repo_rate, to: cost_of_deposits, type: INFLUENCES, sign: "+", lag_months: "3-12",
+     mechanism: "Term Deposits reprice only on maturity, so deposit cost follows the Repo Rate slowly. The size is Deposit Beta.", evidence: hypothesis}
+  - {from: repo_rate, to: gsec_10y_yield, type: INFLUENCES, sign: "+", lag_months: "0-1",
+     mechanism: "Bond yields move with the policy rate and its expected path.", evidence: hypothesis}
+  - {from: repo_rate, to: sma2_ratio, type: INFLUENCES, sign: "+", lag_months: "6-12",
+     mechanism: "Higher rates raise instalments on floating-rate loans and strain borrowers' cash flow.", evidence: hypothesis}
+  - {from: gsec_10y_yield, to: treasury_income, type: INFLUENCES, sign: "-", lag_months: "0",
+     mechanism: "Rising yields cause mark-to-market losses on Fair Value through Profit and Loss Investments.", evidence: rule}
+  - {from: gsec_10y_yield, to: afs_reserve_amount, type: INFLUENCES, sign: "-", lag_months: "0",
+     mechanism: "Rising yields lower the fair value of Available for Sale Investments.", evidence: rule}
+  - {from: gdp_growth, to: slippages, type: INFLUENCES, sign: "-", lag_months: "6-12",
+     mechanism: "Stronger growth supports borrower incomes and cash flows.", evidence: hypothesis}
+  - {from: gdp_growth, to: system_credit_growth, type: INFLUENCES, sign: "+", lag_months: "0-6",
+     mechanism: "Credit demand follows economic activity.", evidence: hypothesis}
+  - {from: system_credit_growth, to: advances_growth, type: INFLUENCES, sign: "+", lag_months: "0",
+     mechanism: "A bank's loan growth moves with the industry; the gap is market share change.", evidence: hypothesis}
+  - {from: system_deposit_growth, to: deposit_growth, type: INFLUENCES, sign: "+", lag_months: "0",
+     mechanism: "A bank's deposit growth moves with the industry; the gap is market share change.", evidence: hypothesis}
+  - {from: system_liquidity, to: cost_of_funds, type: INFLUENCES, sign: "-", lag_months: "0-3",
+     mechanism: "In a liquidity deficit, wholesale and bulk deposit rates rise; in surplus they fall.", evidence: hypothesis}

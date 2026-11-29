@@ -1,0 +1,412 @@
+domain: treasury
+nodes:
+  # ---------- Layer 1: concepts ----------
+  - id: investment
+    name: Investment
+    kind: entity
+    definition: "A security held by the bank: government securities, treasury bills, state development loans, corporate bonds and other instruments."
+    synonyms: [Investment Portfolio, Securities]
+    bian: CorporateTreasury
+    binds: FACT_INVESTMENT_POSITION
+    source: {ref: practice, verified: unverified}
+
+  - id: investment_category
+    name: Investment Category
+    kind: dimension
+    definition: >-
+      RBI's accounting category for an Investment: Held to Maturity (carried at cost),
+      Available for Sale (fair value changes go to the AFS Reserve) or Fair Value through
+      Profit and Loss (fair value changes go to income).
+    synonyms: [HTM, AFS, FVTPL, HFT]
+    binds: FACT_INVESTMENT_POSITION.CATEGORY
+    source: {ref: practice, verified: unverified}
+
+  - id: hqla
+    name: High Quality Liquid Assets
+    kind: term
+    definition: >-
+      Unencumbered assets that can be turned into cash quickly with little loss of value in
+      a stress: cash, excess reserves, and government securities within RBI's permitted
+      limits. Level 1 government securities take haircuts in line with LAF and MSF margins.
+    synonyms: [HQLA, Liquid Assets]
+    source: {ref: lcr_2025, verified: secondary}
+
+  - id: ndtl
+    name: Net Demand and Time Liabilities
+    kind: term
+    definition: >-
+      The bank's demand and time liabilities to the public and to other banks, net of
+      permitted assets with the banking system. It is the base for the Cash Reserve Ratio
+      and the Statutory Liquidity Ratio.
+    synonyms: [NDTL]
+    source: {ref: crr_slr_2025, verified: unverified}
+
+  - id: crr_requirement
+    name: Cash Reserve Ratio
+    kind: policy
+    definition: >-
+      The share of NDTL a bank must hold as cash with RBI, earning no interest. Reported at
+      3.0% of NDTL after the cuts of September to November 2025. RBI changes it through
+      monetary policy; read the current rate before use.
+    synonyms: [CRR]
+    source: {ref: crr_slr_2025, verified: secondary}
+
+  - id: slr_requirement
+    name: Statutory Liquidity Ratio
+    kind: policy
+    definition: >-
+      The share of NDTL a bank must hold in unencumbered approved securities, cash or gold.
+      Reported at 18% of NDTL. RBI may change it; read the current rate before use.
+    synonyms: [SLR]
+    source: {ref: crr_slr_2025, verified: secondary}
+
+  - id: lcr_requirement
+    name: Liquidity Coverage Ratio Requirement
+    kind: policy
+    definition: >-
+      A bank must hold High Quality Liquid Assets at least equal to its net cash outflows
+      over a 30-day stress, that is, LCR of 100% or more. From 1 April 2026, retail
+      deposits enabled for internet or mobile banking (including UPI) carry an extra 2.5%
+      run-off: 7.5% for stable and 12.5% for less stable deposits.
+    synonyms: [LCR Minimum]
+    equivalents:
+      - {framework: Basel KM1, concept: "Rows 15-17: Total HQLA, total net cash outflow, LCR ratio", match: same, why: RBI adds a higher run-off for digitally enabled retail deposits}
+    source: {ref: lcr_2025, verified: secondary}
+
+  - id: nsfr_requirement
+    name: Net Stable Funding Ratio Requirement
+    kind: policy
+    definition: Available stable funding must be at least equal to required stable funding over a one-year horizon, that is, NSFR of 100% or more.
+    synonyms: [NSFR Minimum]
+    equivalents:
+      - {framework: Basel KM1, concept: "Rows 18-20: Total available stable funding, total required stable funding, NSFR ratio", match: same, why: ""}
+    source: {ref: alm_2025, para: "Chapter VI", verified: unverified}
+
+  - id: irrbb
+    name: Interest Rate Risk in the Banking Book
+    kind: term
+    definition: >-
+      The risk to earnings and to the economic value of equity from interest rate moves,
+      arising because assets and liabilities reprice at different times. Measured by NII
+      sensitivity (earnings view) and change in economic value of equity (value view).
+    synonyms: [IRRBB, ALM Risk]
+    bian: AssetAndLiabilityManagement
+    source: {ref: alm_2025, verified: unverified}
+
+  # ---------- Layer 2: atomic ----------
+  - id: investments
+    name: Investments
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Carrying value of all Investments at the Reporting Month End.
+    measures: investment
+    dims: [investment_category]
+    source: {ref: practice, verified: unverified}
+
+  - id: avg_investments
+    name: Average Investments
+    kind: metric
+    tier: L2
+    nature: average
+    unit: inr_crore
+    definition: Daily average of Investments over the period.
+    measures: investment
+    source: {ref: practice, verified: unverified}
+
+  - id: avg_money_market_assets
+    name: Average Balances with RBI and Banks
+    kind: metric
+    tier: L2
+    nature: average
+    unit: inr_crore
+    definition: Daily average of interest-earning balances with RBI, balances with other banks and money at call and short notice.
+    source: {ref: practice, verified: unverified}
+
+  - id: interest_income_investments
+    name: Interest Income on Investments
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Coupon and discount income earned on Investments in the period.
+    measures: investment
+    source: {ref: practice, verified: unverified}
+
+  - id: interest_income_other
+    name: Other Interest Income
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Interest on balances with RBI and other banks, and other interest income.
+    source: {ref: practice, verified: unverified}
+
+  - id: treasury_income
+    name: Treasury Income
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Net profit or loss on sale and revaluation of Investments and on foreign exchange, in the period.
+    synonyms: [Trading Income, Trading and MTM Gains]
+    measures: investment
+    source: {ref: practice, verified: unverified}
+
+  - id: slr_securities
+    name: SLR Securities Held
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Unencumbered approved securities and other assets eligible for the Statutory Liquidity Ratio.
+    measures: investment
+    source: {ref: crr_slr_2025, verified: secondary}
+
+  - id: crr_balance
+    name: CRR Balance with RBI
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Cash balance maintained with RBI towards the Cash Reserve Ratio.
+    source: {ref: crr_slr_2025, verified: unverified}
+
+  - id: ndtl_amount
+    name: NDTL Amount
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Net Demand and Time Liabilities on the relevant reporting Friday.
+    source: {ref: crr_slr_2025, verified: unverified}
+
+  - id: hqla_amount
+    name: HQLA Amount
+    kind: metric
+    tier: L2
+    nature: average
+    unit: inr_crore
+    definition: Weighted value of High Quality Liquid Assets, after haircuts, averaged over the period.
+    source: {ref: lcr_2025, verified: secondary}
+
+  - id: net_cash_outflows_30d
+    name: Net Cash Outflows (30 days)
+    kind: metric
+    tier: L2
+    nature: average
+    unit: inr_crore
+    definition: Expected cash outflows less capped inflows over the next 30 days under RBI's stress run-off factors, averaged over the period.
+    source: {ref: lcr_2025, verified: secondary}
+
+  - id: available_stable_funding
+    name: Available Stable Funding
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Capital and liabilities weighted by how reliably they stay for one year.
+    synonyms: [ASF]
+    source: {ref: alm_2025, para: "Chapter VI", verified: unverified}
+
+  - id: required_stable_funding
+    name: Required Stable Funding
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Assets and off-balance-sheet exposures weighted by how much stable funding they need over one year.
+    synonyms: [RSF]
+    source: {ref: alm_2025, para: "Chapter VI", verified: unverified}
+
+  - id: afs_reserve_amount
+    name: AFS Reserve
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Cumulative unrealised gain or loss on Available for Sale Investments, held in reserves. Negative when yields have risen.
+    measures: investment
+    source: {ref: practice, verified: unverified}
+
+  - id: rate_sensitive_assets_1y
+    name: Rate-Sensitive Assets (1 year)
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Assets that mature or reprice within one year.
+    synonyms: [RSA]
+    source: {ref: alm_2025, verified: unverified}
+
+  - id: rate_sensitive_liabilities_1y
+    name: Rate-Sensitive Liabilities (1 year)
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Liabilities that mature or reprice within one year.
+    synonyms: [RSL]
+    source: {ref: alm_2025, verified: unverified}
+
+  - id: delta_eve
+    name: Change in Economic Value of Equity
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: The worst-case fall in the economic value of equity across RBI's prescribed interest rate shock scenarios. Produced by the ALM model.
+    synonyms: [Delta EVE, ΔEVE]
+    source: {ref: alm_2025, verified: unverified}
+
+  - id: nii_at_risk_100bp
+    name: NII at Risk (100 bps)
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Modelled change in the next twelve months' Net Interest Income for a 100 basis point parallel fall in rates. Produced by the ALM model.
+    synonyms: [Earnings at Risk, EaR]
+    source: {ref: alm_2025, verified: unverified}
+
+  # ---------- Layer 2: derived ----------
+  - id: yield_on_investments
+    name: Yield on Investments
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: annualise(interest_income_investments) / avg_investments
+    definition: Annualised Interest Income on Investments divided by Average Investments.
+    synonyms: [YoI]
+    source: {ref: practice, verified: unverified}
+
+  - id: lcr
+    name: Liquidity Coverage Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: hqla_amount / net_cash_outflows_30d
+    definition: HQLA Amount divided by Net Cash Outflows over 30 days. Reported as a daily average for the quarter.
+    synonyms: [LCR]
+    equivalents:
+      - {framework: Basel KM1, concept: "Row 17: LCR ratio", match: same, why: RBI run-off factors differ for digitally enabled retail deposits from 1 April 2026}
+      - {framework: EBA, concept: LCR (COREP C 76.00), match: same, why: ""}
+    source: {ref: lcr_2025, verified: secondary}
+
+  - id: nsfr
+    name: Net Stable Funding Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: available_stable_funding / required_stable_funding
+    definition: Available Stable Funding divided by Required Stable Funding.
+    synonyms: [NSFR]
+    equivalents:
+      - {framework: Basel KM1, concept: "Row 20: NSFR ratio", match: same, why: ""}
+    source: {ref: alm_2025, para: "Chapter VI", verified: unverified}
+
+  - id: slr_holding_ratio
+    name: SLR Holding Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: target_range
+    formula: slr_securities / ndtl_amount
+    definition: SLR Securities Held as a share of the NDTL Amount. Holdings above the requirement are "excess SLR", a liquidity cushion that also drags yield.
+    source: {ref: crr_slr_2025, verified: secondary}
+
+  - id: crr_maintained_ratio
+    name: CRR Maintained
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: target_range
+    formula: crr_balance / ndtl_amount
+    definition: CRR Balance with RBI as a share of the NDTL Amount. This cash earns nothing, so a higher requirement lowers NIM.
+    source: {ref: crr_slr_2025, verified: unverified}
+
+  - id: repricing_gap_1y
+    name: One-year Repricing Gap
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    formula: rate_sensitive_assets_1y - rate_sensitive_liabilities_1y
+    neg: [rate_sensitive_liabilities_1y]
+    definition: Rate-Sensitive Assets less Rate-Sensitive Liabilities within one year. A positive gap means NII rises when rates rise.
+    source: {ref: alm_2025, verified: unverified}
+
+  - id: repricing_gap_ratio
+    name: Repricing Gap to Assets
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: context
+    formula: repricing_gap_1y / total_assets
+    definition: One-year Repricing Gap as a share of Total Assets.
+    source: {ref: practice, verified: unverified}
+
+  - id: delta_eve_to_tier1
+    name: Change in EVE to Tier 1
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: delta_eve / tier1_capital
+    definition: The worst-case Change in Economic Value of Equity as a share of Tier 1 Capital. The Basel outlier test flags banks above 15%.
+    synonyms: [ΔEVE / Tier 1]
+    source: {ref: alm_2025, verified: unverified}
+
+  - id: nii_sensitivity
+    name: NII Sensitivity
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: nii_at_risk_100bp / annualise(nii)
+    definition: NII at Risk for a 100 basis point fall in rates, as a share of annualised Net Interest Income.
+    source: {ref: practice, verified: unverified}
+
+  - id: afs_reserve_to_cet1
+    name: AFS Reserve to CET1
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: afs_reserve_amount / cet1_capital
+    definition: The AFS Reserve as a share of CET1 Capital. A large negative value means unrealised bond losses are eating into capital.
+    source: {ref: practice, verified: unverified}
+
+edges:
+  - {from: investment_category, to: investment, type: CLASSIFIES}
+  - {from: hqla, to: hqla_amount, type: DERIVES}
+  - {from: ndtl, to: ndtl_amount, type: DERIVES}
+  - {from: irrbb, to: delta_eve, type: DERIVES}
+  - {from: irrbb, to: nii_at_risk_100bp, type: DERIVES}
+  - {from: lcr_requirement, to: lcr, type: CONSTRAINS, operator: ">=", threshold: 1.0}
+  - {from: nsfr_requirement, to: nsfr, type: CONSTRAINS, operator: ">=", threshold: 1.0}
+  - {from: slr_requirement, to: slr_holding_ratio, type: CONSTRAINS, operator: ">=", threshold: 0.18}
+  - {from: crr_requirement, to: crr_maintained_ratio, type: CONSTRAINS, operator: ">=", threshold: 0.03}
+  - {from: crr_requirement, to: nim, type: INFLUENCES, sign: "-", lag_months: "0",
+     mechanism: "Cash held with RBI earns no interest, so a higher CRR lowers the yield on earning assets.", evidence: rule}
+  - {from: advances_growth, to: lcr, type: INFLUENCES, sign: "-", lag_months: "0-3",
+     mechanism: "Loans funded by selling liquid securities or by wholesale deposits lower HQLA or raise outflows.", evidence: hypothesis}
+  - {from: retail_deposit_share, to: lcr, type: INFLUENCES, sign: "+", lag_months: "0",
+     mechanism: "Retail deposits carry lower run-off factors than wholesale deposits.", evidence: rule}
+  - {from: repricing_gap_ratio, to: nii_sensitivity, type: INFLUENCES, sign: "+", lag_months: "0",
+     mechanism: "A larger positive gap means more assets than liabilities reprice down when rates are cut.", evidence: rule}
+  - {from: slr_holding_ratio, to: yield_on_investments, type: INFLUENCES, sign: "-", lag_months: "0",
+     mechanism: "Government securities yield less than loans; excess SLR drags asset yield.", evidence: hypothesis}

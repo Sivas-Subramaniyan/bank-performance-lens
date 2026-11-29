@@ -1,0 +1,359 @@
+# Layer 0: physical tables, and how each atomic metric reads them.
+# build.py generates snowflake/01_base_schema.sql and snowflake/02_semantic_view.sql from this file.
+# All fact tables are at month-end grain. Amounts are INR crore. Ratios are fractions.
+
+tables:
+  calendar:
+    table: DIM_DATE
+    comment: One row per reporting month end.
+    primary_key: [MONTH_END_DATE]
+    columns:
+      MONTH_END_DATE: [DATE, Last calendar day of the month]
+      FISCAL_YEAR: [VARCHAR, "Indian fiscal year, April to March, e.g. FY27"]
+      FISCAL_QUARTER: [VARCHAR, "Fiscal quarter, e.g. Q2 FY27"]
+
+  branch:
+    table: DIM_BRANCH
+    comment: One row per branch.
+    primary_key: [BRANCH_ID]
+    columns:
+      BRANCH_ID: [VARCHAR, Branch code]
+      BRANCH_NAME: [VARCHAR, Branch name]
+      STATE: [VARCHAR, State or union territory]
+      DISTRICT: [VARCHAR, District]
+      POPULATION_GROUP: [VARCHAR, "RBI population group: METROPOLITAN, URBAN, SEMI_URBAN, RURAL"]
+
+  product:
+    table: DIM_PRODUCT
+    comment: One row per lending product.
+    primary_key: [PRODUCT_ID]
+    columns:
+      PRODUCT_ID: [VARCHAR, Product code]
+      PRODUCT_NAME: [VARCHAR, "Product name, e.g. Home Loan, Personal Loan, Credit Card"]
+      PRODUCT_FAMILY: [VARCHAR, "Product family: RETAIL_SECURED, RETAIL_UNSECURED, AGRI, MSME, CORPORATE"]
+
+  customer:
+    table: DIM_CUSTOMER
+    comment: One row per customer.
+    primary_key: [CUSTOMER_ID]
+    columns:
+      CUSTOMER_ID: [VARCHAR, Bank-assigned customer identifier (CIF)]
+      CONSTITUTION: [VARCHAR, "INDIVIDUAL, PROPRIETORSHIP, COMPANY, LLP, TRUST and so on"]
+      SEGMENT: [VARCHAR, "RETAIL, AGRICULTURE, MSME, CORPORATE"]
+      KYC_STATUS: [VARCHAR, "VERIFIED, PENDING, UPDATE_DUE"]
+      GROUP_ID: [VARCHAR, Group of connected counterparties the customer belongs to]
+
+  loan:
+    table: FACT_LOAN_POSITION
+    comment: One row per loan per month end. Rows stay for the month a loan is closed or written off, with zero outstanding.
+    primary_key: [MONTH_END_DATE, LOAN_ID]
+    references: {MONTH_END_DATE: calendar, BRANCH_ID: branch, PRODUCT_ID: product, CUSTOMER_ID: customer}
+    columns:
+      MONTH_END_DATE: [DATE, Reporting month end]
+      LOAN_ID: [VARCHAR, Loan account number]
+      CUSTOMER_ID: [VARCHAR, Borrower]
+      BRANCH_ID: [VARCHAR, Booking branch]
+      PRODUCT_ID: [VARCHAR, Lending product]
+      SECTOR: [VARCHAR, RBI sectoral deployment code]
+      IS_SECURED: [BOOLEAN, True if backed by collateral]
+      RATE_BENCHMARK: [VARCHAR, "EBLR, MCLR, FIXED, OTHER"]
+      PSL_CATEGORY: [VARCHAR, "NON_PSL, AGRICULTURE, MSME, EXPORT, EDUCATION, HOUSING, SOCIAL_INFRA, RENEWABLE, OTHERS"]
+      IS_PSL_MICRO: [BOOLEAN, True if a priority sector micro enterprise loan]
+      IS_PSL_WEAKER: [BOOLEAN, True if a priority sector weaker section loan]
+      ASSET_CLASS: [VARCHAR, "STANDARD, SUBSTANDARD, DOUBTFUL, LOSS"]
+      SMA_BUCKET: [VARCHAR, "REGULAR, SMA-0, SMA-1, SMA-2, NPA"]
+      BUCKET_RANK: [NUMBER, "0 regular, 1 SMA-0, 2 SMA-1, 3 SMA-2, 4 NPA, at this month end"]
+      OPENING_BUCKET_RANK: [NUMBER, Bucket rank at the previous month end]
+      DAYS_PAST_DUE: [NUMBER, Days since the oldest overdue amount fell due]
+      IS_RESTRUCTURED: [BOOLEAN, True if the account is restructured]
+      IS_TOP20_BORROWER: [BOOLEAN, True if the borrower is among the twenty largest by exposure]
+      OUTSTANDING_PRINCIPAL: [NUMBER, Closing outstanding balance]
+      OPENING_PRINCIPAL: [NUMBER, Outstanding balance at the previous month end]
+      AVERAGE_BALANCE: [NUMBER, Daily average balance in the month]
+      EXPOSURE_AMOUNT: [NUMBER, Funded plus non-funded exposure]
+      SECURITY_VALUE: [NUMBER, Realisable value of collateral]
+      PROVISION_HELD: [NUMBER, Cumulative provision held at month end]
+      PROVISION_CHARGE: [NUMBER, Provision charged to profit and loss in the month]
+      INTEREST_INCOME: [NUMBER, "Interest recognised in the month, net of reversals"]
+      SLIPPAGE_AMOUNT: [NUMBER, Balance that turned NPA in the month]
+      UPGRADE_AMOUNT: [NUMBER, NPA balance upgraded to standard in the month]
+      RECOVERY_AMOUNT: [NUMBER, Cash recovered against NPA balance in the month]
+      WRITE_OFF_AMOUNT: [NUMBER, NPA balance written off in the month]
+      DEMAND_DUE: [NUMBER, Instalments and interest due in the month]
+      AMOUNT_COLLECTED: [NUMBER, Amount collected against the month's demand]
+      PRESENTATIONS: [NUMBER, Auto-debit presentations in the month]
+      BOUNCES: [NUMBER, Presentations returned unpaid in the month]
+      IS_NEW_SANCTION: [NUMBER, 1 in the month the loan was sanctioned else 0]
+      TAT_DAYS: [NUMBER, Days from complete application to sanction]
+
+  deposit:
+    table: FACT_DEPOSIT_POSITION
+    comment: One row per deposit account per month end.
+    primary_key: [MONTH_END_DATE, ACCOUNT_ID]
+    references: {MONTH_END_DATE: calendar, BRANCH_ID: branch, CUSTOMER_ID: customer}
+    columns:
+      MONTH_END_DATE: [DATE, Reporting month end]
+      ACCOUNT_ID: [VARCHAR, Deposit account number]
+      CUSTOMER_ID: [VARCHAR, Depositor]
+      BRANCH_ID: [VARCHAR, Booking branch]
+      DEPOSIT_TYPE: [VARCHAR, "CURRENT, SAVINGS, TERM"]
+      DEPOSITOR_CATEGORY: [VARCHAR, "RETAIL, WHOLESALE"]
+      IS_TOP20_DEPOSITOR: [BOOLEAN, True if the depositor is among the twenty largest]
+      CLOSING_BALANCE: [NUMBER, Closing balance]
+      AVERAGE_BALANCE: [NUMBER, Daily average balance in the month]
+      INSURED_BALANCE: [NUMBER, Part of the balance covered by DICGC insurance]
+      INTEREST_EXPENSE: [NUMBER, Interest paid or accrued in the month]
+
+  investment:
+    table: FACT_INVESTMENT_POSITION
+    comment: One row per security holding per month end.
+    primary_key: [MONTH_END_DATE, HOLDING_ID]
+    references: {MONTH_END_DATE: calendar}
+    columns:
+      MONTH_END_DATE: [DATE, Reporting month end]
+      HOLDING_ID: [VARCHAR, Security holding identifier]
+      CATEGORY: [VARCHAR, "HTM, AFS, FVTPL"]
+      IS_SLR: [BOOLEAN, True if eligible for the Statutory Liquidity Ratio and unencumbered]
+      BOOK_VALUE: [NUMBER, Carrying value]
+      AVERAGE_BALANCE: [NUMBER, Daily average carrying value in the month]
+      INTEREST_INCOME: [NUMBER, Coupon and discount income in the month]
+      UNREALISED_GAIN_LOSS: [NUMBER, Cumulative unrealised gain (positive) or loss (negative)]
+
+  gl:
+    table: FACT_GL_PNL
+    comment: Profit and loss flows, one row per branch, line item and month.
+    primary_key: [MONTH_END_DATE, BRANCH_ID, LINE_ITEM]
+    references: {MONTH_END_DATE: calendar, BRANCH_ID: branch}
+    columns:
+      MONTH_END_DATE: [DATE, Reporting month end]
+      BRANCH_ID: [VARCHAR, Branch]
+      LINE_ITEM: [VARCHAR, "INTEREST_INCOME_OTHER, INTEREST_EXPENSE_BORROWINGS, FEE_INCOME, TREASURY_INCOME, MISC_INCOME, STAFF_COST, OTHER_OPEX, PROVISIONS_OTHER, TAX, DIVIDENDS_DECLARED"]
+      AMOUNT: [NUMBER, Amount for the month]
+
+  bs:
+    table: FACT_BALANCE_SHEET
+    comment: Bank-level balance sheet lines, one row per line and month.
+    primary_key: [MONTH_END_DATE, LINE_ITEM]
+    references: {MONTH_END_DATE: calendar}
+    columns:
+      MONTH_END_DATE: [DATE, Reporting month end]
+      LINE_ITEM: [VARCHAR, "TOTAL_ASSETS, NET_WORTH, BORROWINGS, MONEY_MARKET_ASSETS, GROSS_ADVANCES, DEPOSITS"]
+      CLOSING_BALANCE: [NUMBER, Closing balance]
+      AVERAGE_BALANCE: [NUMBER, Daily average balance in the month]
+      # ponytail: denormalised year-ago column; replace with a LAG window metric once tested in Snowflake
+      CLOSING_BALANCE_YEAR_AGO: [NUMBER, Closing balance at the same month end one year earlier]
+
+  capital:
+    table: FACT_CAPITAL
+    comment: Regulatory capital and exposure figures, one row per month.
+    primary_key: [MONTH_END_DATE]
+    references: {MONTH_END_DATE: calendar}
+    columns:
+      MONTH_END_DATE: [DATE, Reporting month end]
+      CET1_CAPITAL: [NUMBER, Common Equity Tier 1 after deductions]
+      AT1_CAPITAL: [NUMBER, Additional Tier 1]
+      TIER2_CAPITAL: [NUMBER, Tier 2]
+      CREDIT_RWA: [NUMBER, Credit risk-weighted assets]
+      MARKET_RWA: [NUMBER, Market risk-weighted assets]
+      OPERATIONAL_RWA: [NUMBER, Operational risk-weighted assets]
+      RWA_YEAR_AGO: [NUMBER, Total RWA one year earlier]
+      LEVERAGE_EXPOSURE_MEASURE: [NUMBER, Basel III leverage exposure measure]
+      LARGEST_SINGLE_EXPOSURE: [NUMBER, Largest single counterparty exposure]
+      ANBC_AMOUNT: [NUMBER, "ANBC or CEOBSE, whichever is higher, previous year"]
+      TECHNICAL_WRITE_OFFS_OUTSTANDING: [NUMBER, Accumulated technical write-offs under recovery]
+      SHARES_OUTSTANDING: [NUMBER, Equity shares outstanding in crore]
+
+  liquidity:
+    table: FACT_LIQUIDITY
+    comment: Liquidity, reserve and ALM model figures, one row per month.
+    primary_key: [MONTH_END_DATE]
+    references: {MONTH_END_DATE: calendar}
+    columns:
+      MONTH_END_DATE: [DATE, Reporting month end]
+      HQLA_AMOUNT: [NUMBER, Average weighted HQLA]
+      NET_CASH_OUTFLOWS_30D: [NUMBER, Average net cash outflows over 30 days]
+      AVAILABLE_STABLE_FUNDING: [NUMBER, ASF]
+      REQUIRED_STABLE_FUNDING: [NUMBER, RSF]
+      NDTL_AMOUNT: [NUMBER, Net demand and time liabilities]
+      CRR_BALANCE: [NUMBER, Cash balance with RBI]
+      RATE_SENSITIVE_ASSETS_1Y: [NUMBER, Assets repricing within one year]
+      RATE_SENSITIVE_LIABILITIES_1Y: [NUMBER, Liabilities repricing within one year]
+      DELTA_EVE: [NUMBER, Worst-case fall in economic value of equity]
+      NII_AT_RISK_100BP: [NUMBER, NII change for a 100 bps fall in rates]
+      DEPOSIT_BETA: [NUMBER, ALM model estimate of deposit beta]
+
+  ops:
+    table: FACT_OPERATIONS
+    comment: Channel activity, one row per branch, channel and month.
+    primary_key: [MONTH_END_DATE, BRANCH_ID, CHANNEL]
+    references: {MONTH_END_DATE: calendar, BRANCH_ID: branch}
+    columns:
+      MONTH_END_DATE: [DATE, Reporting month end]
+      BRANCH_ID: [VARCHAR, Branch]
+      CHANNEL: [VARCHAR, "BRANCH, ATM, INTERNET, MOBILE, UPI, CONTACT_CENTRE"]
+      IS_DIGITAL: [BOOLEAN, True for INTERNET MOBILE and UPI]
+      TRANSACTIONS: [NUMBER, Financial transactions in the month]
+      COMPLAINTS_RECEIVED: [NUMBER, Complaints received in the month]
+      FRAUD_LOSS_AMOUNT: [NUMBER, Fraud loss detected in the month net of recoveries]
+
+  branchm:
+    table: FACT_BRANCH_MONTHLY
+    comment: Branch-level counts, one row per branch and month.
+    primary_key: [MONTH_END_DATE, BRANCH_ID]
+    references: {MONTH_END_DATE: calendar, BRANCH_ID: branch}
+    columns:
+      MONTH_END_DATE: [DATE, Reporting month end]
+      BRANCH_ID: [VARCHAR, Branch]
+      IS_OPEN: [NUMBER, 1 if the branch is open at month end else 0]
+      ACCOUNTS: [NUMBER, Open deposit and loan accounts]
+      CUSTOMERS: [NUMBER, Customers whose home branch this is]
+      CUSTOMERS_LOST: [NUMBER, Customers who closed their last account in the month]
+      PRODUCT_HOLDINGS: [NUMBER, Distinct products held summed over customers]
+      EMPLOYEES: [NUMBER, Employees on the rolls]
+
+  market:
+    table: MARKET_RATES
+    comment: External market and macro series, one row per month.
+    primary_key: [MONTH_END_DATE]
+    references: {MONTH_END_DATE: calendar}
+    columns:
+      MONTH_END_DATE: [DATE, Reporting month end]
+      REPO_RATE: [NUMBER, RBI policy repo rate]
+      GSEC_10Y_YIELD: [NUMBER, 10-year government security yield]
+      CPI_INFLATION: [NUMBER, CPI inflation year on year]
+      GDP_GROWTH: [NUMBER, Real GDP growth year on year]
+      SYSTEM_CREDIT_GROWTH: [NUMBER, Scheduled commercial bank credit growth year on year]
+      SYSTEM_DEPOSIT_GROWTH: [NUMBER, Scheduled commercial bank deposit growth year on year]
+      SYSTEM_LIQUIDITY: [NUMBER, Net LAF surplus (positive) or deficit (negative)]
+      SHARE_PRICE: [NUMBER, Closing share price in rupees]
+
+# Extra query dimensions that are not ontology nodes.
+extra_dimensions:
+  - [calendar, FISCAL_YEAR, FISCAL_YEAR]
+  - [calendar, FISCAL_QUARTER, FISCAL_QUARTER]
+  - [branch, DISTRICT, DISTRICT]
+  - [branch, POPULATION_GROUP, POPULATION_GROUP]
+  - [product, PRODUCT_FAMILY, PRODUCT_FAMILY]
+
+# Atomic metric -> [table alias, column, optional filter, optional "opening"].
+# The aggregate is chosen from the metric's nature (see build.py):
+#   flow    SUM(col)
+#   stock   SUM(col), non-additive across month ends (latest month; "opening" takes the earliest)
+#   average SUM(col) / number of months in the query window
+#   rate    AVG(col), non-additive across month ends
+metrics:
+  # customer
+  customers_count: [branchm, CUSTOMERS]
+  customers_lost: [branchm, CUSTOMERS_LOST]
+  product_holdings: [branchm, PRODUCT_HOLDINGS]
+  # funding
+  current_account_deposits: [deposit, CLOSING_BALANCE, "deposit.DEPOSIT_TYPE = 'CURRENT'"]
+  savings_deposits: [deposit, CLOSING_BALANCE, "deposit.DEPOSIT_TYPE = 'SAVINGS'"]
+  term_deposits: [deposit, CLOSING_BALANCE, "deposit.DEPOSIT_TYPE = 'TERM'"]
+  deposits_year_ago: [bs, CLOSING_BALANCE_YEAR_AGO, "bs.LINE_ITEM = 'DEPOSITS'"]
+  retail_deposits: [deposit, CLOSING_BALANCE, "deposit.DEPOSITOR_CATEGORY = 'RETAIL'"]
+  insured_deposits: [deposit, INSURED_BALANCE]
+  top20_depositor_amount: [deposit, CLOSING_BALANCE, "deposit.IS_TOP20_DEPOSITOR"]
+  borrowings: [bs, CLOSING_BALANCE, "bs.LINE_ITEM = 'BORROWINGS'"]
+  avg_deposits: [deposit, AVERAGE_BALANCE]
+  avg_borrowings: [bs, AVERAGE_BALANCE, "bs.LINE_ITEM = 'BORROWINGS'"]
+  interest_expense_deposits: [deposit, INTEREST_EXPENSE]
+  interest_expense_borrowings: [gl, AMOUNT, "gl.LINE_ITEM = 'INTEREST_EXPENSE_BORROWINGS'"]
+  deposit_beta: [liquidity, DEPOSIT_BETA]
+  # advances
+  gross_advances: [loan, OUTSTANDING_PRINCIPAL]
+  advances_year_ago: [bs, CLOSING_BALANCE_YEAR_AGO, "bs.LINE_ITEM = 'GROSS_ADVANCES'"]
+  avg_advances: [loan, AVERAGE_BALANCE]
+  interest_income_advances: [loan, INTEREST_INCOME]
+  eblr_linked_advances: [loan, OUTSTANDING_PRINCIPAL, "loan.RATE_BENCHMARK = 'EBLR'"]
+  mclr_linked_advances: [loan, OUTSTANDING_PRINCIPAL, "loan.RATE_BENCHMARK = 'MCLR'"]
+  fixed_rate_advances: [loan, OUTSTANDING_PRINCIPAL, "loan.RATE_BENCHMARK = 'FIXED'"]
+  unsecured_advances: [loan, OUTSTANDING_PRINCIPAL, "NOT loan.IS_SECURED"]
+  psl_advances: [loan, OUTSTANDING_PRINCIPAL, "loan.PSL_CATEGORY <> 'NON_PSL'"]
+  psl_agri_advances: [loan, OUTSTANDING_PRINCIPAL, "loan.PSL_CATEGORY = 'AGRICULTURE'"]
+  psl_micro_advances: [loan, OUTSTANDING_PRINCIPAL, "loan.IS_PSL_MICRO"]
+  psl_weaker_advances: [loan, OUTSTANDING_PRINCIPAL, "loan.IS_PSL_WEAKER"]
+  anbc_amount: [capital, ANBC_AMOUNT]
+  top20_borrower_exposure: [loan, EXPOSURE_AMOUNT, "loan.IS_TOP20_BORROWER"]
+  total_exposure: [loan, EXPOSURE_AMOUNT]
+  largest_single_exposure: [capital, LARGEST_SINGLE_EXPOSURE]
+  # asset quality
+  opening_gross_npa: [loan, OPENING_PRINCIPAL, "loan.OPENING_BUCKET_RANK = 4", opening]
+  slippages: [loan, SLIPPAGE_AMOUNT]
+  upgrades: [loan, UPGRADE_AMOUNT]
+  recoveries: [loan, RECOVERY_AMOUNT]
+  write_offs: [loan, WRITE_OFF_AMOUNT]
+  npa_provisions_held: [loan, PROVISION_HELD, "loan.ASSET_CLASS <> 'STANDARD'"]
+  technical_write_offs_outstanding: [capital, TECHNICAL_WRITE_OFFS_OUTSTANDING]
+  opening_standard_advances: [loan, OPENING_PRINCIPAL, "loan.OPENING_BUCKET_RANK < 4", opening]
+  sma1_amount: [loan, OUTSTANDING_PRINCIPAL, "loan.SMA_BUCKET = 'SMA-1'"]
+  sma2_amount: [loan, OUTSTANDING_PRINCIPAL, "loan.SMA_BUCKET = 'SMA-2'"]
+  restructured_standard_advances: [loan, OUTSTANDING_PRINCIPAL, "loan.IS_RESTRUCTURED AND loan.ASSET_CLASS = 'STANDARD'"]
+  demand_due: [loan, DEMAND_DUE]
+  amount_collected: [loan, AMOUNT_COLLECTED]
+  total_presentations: [loan, PRESENTATIONS]
+  bounced_presentations: [loan, BOUNCES]
+  opening_delinquent_balance: [loan, OPENING_PRINCIPAL, "loan.OPENING_BUCKET_RANK BETWEEN 1 AND 3"]
+  rolled_forward_balance: [loan, OPENING_PRINCIPAL, "loan.OPENING_BUCKET_RANK BETWEEN 1 AND 3 AND loan.BUCKET_RANK > loan.OPENING_BUCKET_RANK"]
+  cured_balance: [loan, OPENING_PRINCIPAL, "loan.OPENING_BUCKET_RANK BETWEEN 1 AND 3 AND loan.BUCKET_RANK = 0"]
+  # treasury
+  investments: [investment, BOOK_VALUE]
+  avg_investments: [investment, AVERAGE_BALANCE]
+  avg_money_market_assets: [bs, AVERAGE_BALANCE, "bs.LINE_ITEM = 'MONEY_MARKET_ASSETS'"]
+  interest_income_investments: [investment, INTEREST_INCOME]
+  interest_income_other: [gl, AMOUNT, "gl.LINE_ITEM = 'INTEREST_INCOME_OTHER'"]
+  treasury_income: [gl, AMOUNT, "gl.LINE_ITEM = 'TREASURY_INCOME'"]
+  slr_securities: [investment, BOOK_VALUE, "investment.IS_SLR"]
+  crr_balance: [liquidity, CRR_BALANCE]
+  ndtl_amount: [liquidity, NDTL_AMOUNT]
+  hqla_amount: [liquidity, HQLA_AMOUNT]
+  net_cash_outflows_30d: [liquidity, NET_CASH_OUTFLOWS_30D]
+  available_stable_funding: [liquidity, AVAILABLE_STABLE_FUNDING]
+  required_stable_funding: [liquidity, REQUIRED_STABLE_FUNDING]
+  afs_reserve_amount: [investment, UNREALISED_GAIN_LOSS, "investment.CATEGORY = 'AFS'"]
+  rate_sensitive_assets_1y: [liquidity, RATE_SENSITIVE_ASSETS_1Y]
+  rate_sensitive_liabilities_1y: [liquidity, RATE_SENSITIVE_LIABILITIES_1Y]
+  delta_eve: [liquidity, DELTA_EVE]
+  nii_at_risk_100bp: [liquidity, NII_AT_RISK_100BP]
+  # capital
+  cet1_capital: [capital, CET1_CAPITAL]
+  at1_capital: [capital, AT1_CAPITAL]
+  tier2_capital: [capital, TIER2_CAPITAL]
+  credit_rwa: [capital, CREDIT_RWA]
+  market_rwa: [capital, MARKET_RWA]
+  operational_rwa: [capital, OPERATIONAL_RWA]
+  leverage_exposure_measure: [capital, LEVERAGE_EXPOSURE_MEASURE]
+  rwa_year_ago: [capital, RWA_YEAR_AGO]
+  # finance
+  fee_income: [gl, AMOUNT, "gl.LINE_ITEM = 'FEE_INCOME'"]
+  other_non_interest_income: [gl, AMOUNT, "gl.LINE_ITEM = 'MISC_INCOME'"]
+  staff_cost: [gl, AMOUNT, "gl.LINE_ITEM = 'STAFF_COST'"]
+  other_operating_expenses: [gl, AMOUNT, "gl.LINE_ITEM = 'OTHER_OPEX'"]
+  provisions_npa: [loan, PROVISION_CHARGE]
+  provisions_other: [gl, AMOUNT, "gl.LINE_ITEM = 'PROVISIONS_OTHER'"]
+  tax_expense: [gl, AMOUNT, "gl.LINE_ITEM = 'TAX'"]
+  dividends_declared: [gl, AMOUNT, "gl.LINE_ITEM = 'DIVIDENDS_DECLARED'"]
+  total_assets: [bs, CLOSING_BALANCE, "bs.LINE_ITEM = 'TOTAL_ASSETS'"]
+  avg_total_assets: [bs, AVERAGE_BALANCE, "bs.LINE_ITEM = 'TOTAL_ASSETS'"]
+  net_worth: [bs, CLOSING_BALANCE, "bs.LINE_ITEM = 'NET_WORTH'"]
+  avg_net_worth: [bs, AVERAGE_BALANCE, "bs.LINE_ITEM = 'NET_WORTH'"]
+  shares_outstanding: [capital, SHARES_OUTSTANDING]
+  # operations
+  total_transactions: [ops, TRANSACTIONS]
+  digital_transactions: [ops, TRANSACTIONS, "ops.IS_DIGITAL"]
+  accounts_count: [branchm, ACCOUNTS]
+  employees_count: [branchm, EMPLOYEES]
+  branches_count: [branchm, IS_OPEN]
+  complaints_received: [ops, COMPLAINTS_RECEIVED]
+  fraud_loss_amount: [ops, FRAUD_LOSS_AMOUNT]
+  loans_sanctioned_count: [loan, IS_NEW_SANCTION]
+  loan_tat_days_total: [loan, TAT_DAYS, "loan.IS_NEW_SANCTION = 1"]
+  # macro
+  repo_rate: [market, REPO_RATE]
+  gsec_10y_yield: [market, GSEC_10Y_YIELD]
+  cpi_inflation: [market, CPI_INFLATION]
+  gdp_growth: [market, GDP_GROWTH]
+  system_credit_growth: [market, SYSTEM_CREDIT_GROWTH]
+  system_deposit_growth: [market, SYSTEM_DEPOSIT_GROWTH]
+  system_liquidity: [market, SYSTEM_LIQUIDITY]
+  share_price: [market, SHARE_PRICE]

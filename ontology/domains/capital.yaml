@@ -1,0 +1,299 @@
+domain: capital
+nodes:
+  # ---------- Layer 1: concepts ----------
+  - id: regulatory_capital
+    name: Regulatory Capital
+    kind: term
+    definition: >-
+      Capital that counts under RBI's Basel III rules, in three layers: Common Equity Tier 1
+      (paid-up equity, reserves and retained profit, after deductions), Additional Tier 1
+      (perpetual instruments) and Tier 2 (subordinated debt and eligible general provisions).
+    synonyms: [CET1, AT1, Tier 1, Tier 2, Own Funds]
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: risk_weighted_assets
+    name: Risk-Weighted Assets
+    kind: term
+    definition: >-
+      Exposures weighted by their riskiness, summed across credit risk, market risk and
+      operational risk. RBI's revised standardised approach for credit risk takes effect on
+      1 April 2027 and will change risk weights.
+    synonyms: [RWA]
+    source: {ref: capital_2025, verified: secondary}
+
+  - id: capital_minimums
+    name: Minimum Capital Requirements
+    kind: policy
+    definition: >-
+      Minimum ratios to Risk-Weighted Assets: CET1 5.5%, Tier 1 7%, total capital (CRAR)
+      9%. A Capital Conservation Buffer of 2.5% in CET1 sits on top, making the effective
+      floors CET1 8%, Tier 1 9.5% and CRAR 11.5%. Domestic systemically important banks
+      hold a further CET1 surcharge. These figures could not be read from RBI's text for
+      this build; confirm them in the Capital Adequacy Directions.
+    synonyms: [Basel III Minimums, CCB, Capital Conservation Buffer, D-SIB Surcharge]
+    equivalents:
+      - {framework: Basel KM1, concept: "Rows 5-12: capital ratios and buffer requirements", match: differs, why: "RBI minimums are higher than Basel's 4.5% CET1, 6% Tier 1 and 8% total"}
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: leverage_minimum
+    name: Minimum Leverage Ratio
+    kind: policy
+    definition: >-
+      Tier 1 capital must be at least 4% of the exposure measure for domestic systemically
+      important banks and 3.5% for other banks. Unlike CRAR, the exposure measure is not
+      risk-weighted.
+    equivalents:
+      - {framework: Basel KM1, concept: "Rows 13-14: leverage exposure measure and leverage ratio", match: differs, why: Basel minimum is 3%}
+    source: {ref: capital_2025, verified: secondary}
+
+  - id: pca_framework
+    name: Prompt Corrective Action Framework
+    kind: policy
+    definition: >-
+      RBI places a bank under restrictions when it breaches a risk threshold on capital,
+      asset quality or leverage. Net NPA Ratio: 6% to below 9% is Threshold 1, 9% to below
+      12% is Threshold 2, 12% or more is Threshold 3. CRAR: up to 250 bps below the minimum
+      plus buffer is Threshold 1, 250 to 400 bps is Threshold 2, more than 400 bps is
+      Threshold 3. Tier 1 Leverage Ratio: up to 50 bps below the minimum is Threshold 1, 50
+      to 100 bps is Threshold 2, more than 100 bps is Threshold 3. Threshold 1 restricts
+      dividends; Threshold 2 adds branch expansion; Threshold 3 adds capital expenditure.
+    synonyms: [PCA]
+    bian: RegulatoryCompliance
+    source: {ref: pca_2021, para: "Annex, section C", verified: rbi_text}
+
+  # ---------- Layer 2: atomic ----------
+  - id: cet1_capital
+    name: CET1 Capital
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Common Equity Tier 1 capital after regulatory deductions.
+    equivalents:
+      - {framework: Basel KM1, concept: "Row 1: Common Equity Tier 1", match: same, why: ""}
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: at1_capital
+    name: Additional Tier 1 Capital
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Eligible perpetual instruments that count as Additional Tier 1.
+    synonyms: [AT1]
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: tier2_capital
+    name: Tier 2 Capital
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Eligible subordinated debt and general provisions that count as Tier 2.
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: credit_rwa
+    name: Credit Risk-Weighted Assets
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Risk-Weighted Assets for credit risk.
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: market_rwa
+    name: Market Risk-Weighted Assets
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Risk-Weighted Assets equivalent of the market risk capital charge.
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: operational_rwa
+    name: Operational Risk-Weighted Assets
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Risk-Weighted Assets equivalent of the operational risk capital charge.
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: leverage_exposure_measure
+    name: Leverage Exposure Measure
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: On-balance-sheet assets plus derivative, securities financing and off-balance-sheet exposures, without risk weighting.
+    equivalents:
+      - {framework: Basel KM1, concept: "Row 13: Total Basel III leverage ratio exposure measure", match: same, why: ""}
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: rwa_year_ago
+    name: RWA a Year Ago
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Total Risk-Weighted Assets at the same month end one year earlier.
+    source: {ref: practice, verified: unverified}
+
+  # ---------- Layer 2: derived ----------
+  - id: tier1_capital
+    name: Tier 1 Capital
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    formula: cet1_capital + at1_capital
+    definition: CET1 Capital plus Additional Tier 1 Capital. It is also the eligible capital base for Large Exposure Limits.
+    equivalents:
+      - {framework: Basel KM1, concept: "Row 2: Tier 1", match: same, why: ""}
+    source: {ref: conc_2025, para: "4(3)", verified: rbi_text}
+
+  - id: total_capital
+    name: Total Capital
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    formula: tier1_capital + tier2_capital
+    definition: Tier 1 Capital plus Tier 2 Capital.
+    synonyms: [Total Regulatory Capital, Capital Funds]
+    equivalents:
+      - {framework: Basel KM1, concept: "Row 3: Total capital", match: same, why: ""}
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: rwa
+    name: Total Risk-Weighted Assets
+    kind: metric
+    tier: L1
+    nature: stock
+    unit: inr_crore
+    direction: context
+    formula: credit_rwa + market_rwa + operational_rwa
+    definition: Credit, Market and Operational Risk-Weighted Assets added together.
+    synonyms: [RWA, Total RWA]
+    equivalents:
+      - {framework: Basel KM1, concept: "Row 4: Total risk-weighted assets", match: same, why: ""}
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: cet1_ratio
+    name: CET1 Ratio
+    kind: metric
+    tier: L0
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: cet1_capital / rwa
+    definition: CET1 Capital as a share of Total Risk-Weighted Assets. The highest-quality measure of loss-absorbing capital.
+    synonyms: [Common Equity Tier 1 Ratio, Core Equity Ratio]
+    equivalents:
+      - {framework: Basel KM1, concept: "Row 5: Common Equity Tier 1 ratio", match: same, why: RBI minimum is 5.5% against Basel's 4.5%}
+      - {framework: UBPR, concept: Common equity tier 1 capital ratio, match: same, why: US risk weights differ}
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: tier1_ratio
+    name: Tier 1 Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: tier1_capital / rwa
+    definition: Tier 1 Capital as a share of Total Risk-Weighted Assets.
+    equivalents:
+      - {framework: Basel KM1, concept: "Row 6: Tier 1 ratio", match: same, why: ""}
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: crar
+    name: Capital to Risk-Weighted Assets Ratio
+    kind: metric
+    tier: L0
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: total_capital / rwa
+    definition: Total Capital as a share of Total Risk-Weighted Assets. India's name for the capital adequacy ratio.
+    synonyms: [CRAR, CAR, Capital Adequacy Ratio, Total Capital Ratio]
+    equivalents:
+      - {framework: Basel KM1, concept: "Row 7: Total capital ratio", match: same, why: RBI minimum is 9% against Basel's 8%}
+      - {framework: EBA, concept: Total capital ratio (COREP C 03.00), match: same, why: EU risk weights and deductions differ}
+    source: {ref: capital_2025, verified: unverified}
+
+  - id: leverage_ratio
+    name: Leverage Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: tier1_capital / leverage_exposure_measure
+    definition: Tier 1 Capital as a share of the Leverage Exposure Measure.
+    synonyms: [Tier 1 Leverage Ratio, Basel III Leverage Ratio]
+    equivalents:
+      - {framework: Basel KM1, concept: "Row 14: Basel III leverage ratio", match: same, why: RBI minimum is higher than Basel's 3%}
+    source: {ref: capital_2025, verified: secondary}
+
+  - id: rwa_density
+    name: RWA Density
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: context
+    formula: rwa / total_assets
+    definition: Total Risk-Weighted Assets as a share of Total Assets. It shows how capital-hungry the balance sheet is.
+    source: {ref: practice, verified: unverified}
+
+  - id: rwa_growth
+    name: RWA Growth
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: context
+    formula: rwa / rwa_year_ago - 1
+    definition: Year-on-year growth in Total Risk-Weighted Assets.
+    source: {ref: practice, verified: unverified}
+
+  - id: internal_capital_generation
+    name: Internal Capital Generation
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: roe * (1 - dividend_payout)
+    neg: [dividend_payout]
+    definition: Return on Equity multiplied by the share of profit retained. If RWA Growth runs above it, the CET1 Ratio falls unless capital is raised.
+    synonyms: [Sustainable Growth Rate, ICG]
+    source: {ref: practice, verified: unverified}
+
+edges:
+  - {from: regulatory_capital, to: cet1_capital, type: DERIVES}
+  - {from: regulatory_capital, to: at1_capital, type: DERIVES}
+  - {from: regulatory_capital, to: tier2_capital, type: DERIVES}
+  - {from: risk_weighted_assets, to: credit_rwa, type: DERIVES}
+  - {from: risk_weighted_assets, to: market_rwa, type: DERIVES}
+  - {from: risk_weighted_assets, to: operational_rwa, type: DERIVES}
+  - {from: capital_minimums, to: cet1_ratio, type: CONSTRAINS, operator: ">=", threshold: 0.08}
+  - {from: capital_minimums, to: tier1_ratio, type: CONSTRAINS, operator: ">=", threshold: 0.095}
+  - {from: capital_minimums, to: crar, type: CONSTRAINS, operator: ">=", threshold: 0.115}
+  - {from: leverage_minimum, to: leverage_ratio, type: CONSTRAINS, operator: ">=", threshold: 0.035}
+  - {from: pca_framework, to: nnpa_ratio, type: CONSTRAINS, operator: "<", threshold: 0.06}
+  - {from: pca_framework, to: crar, type: CONSTRAINS, operator: ">=", threshold: 0.115}
+  - {from: pca_framework, to: leverage_ratio, type: CONSTRAINS, operator: ">=", threshold: 0.035}
+  - {from: rwa_growth, to: cet1_ratio, type: INFLUENCES, sign: "-", lag_months: "0",
+     mechanism: "RWA growing faster than Internal Capital Generation dilutes the ratio.", evidence: rule}
+  - {from: internal_capital_generation, to: cet1_ratio, type: INFLUENCES, sign: "+", lag_months: "0-3",
+     mechanism: "Retained profit adds to CET1 Capital.", evidence: rule}
+  - {from: cet1_ratio, to: advances_growth, type: INFLUENCES, sign: "+", lag_months: "3-12",
+     mechanism: "Capital headroom sets how fast the bank can add risk-weighted assets without raising equity.", evidence: hypothesis}
+  - {from: pca_framework, to: advances_growth, type: INFLUENCES, sign: "-", lag_months: "0-6",
+     mechanism: "A bank under PCA faces lending and expansion restrictions.", evidence: rule}
+  - {from: provisions, to: cet1_capital, type: INFLUENCES, sign: "-", lag_months: "0",
+     mechanism: "Provisions reduce profit and therefore retained earnings.", evidence: rule}
+  - {from: afs_reserve_amount, to: cet1_capital, type: INFLUENCES, sign: "+", lag_months: "0",
+     mechanism: "Unrealised gains and losses on Available for Sale Investments flow through reserves into CET1.", evidence: hypothesis}

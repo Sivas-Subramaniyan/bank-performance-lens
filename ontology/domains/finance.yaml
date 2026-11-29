@@ -1,0 +1,494 @@
+domain: finance
+nodes:
+  # ---------- Layer 1: concepts ----------
+  - id: bank
+    name: Bank
+    kind: entity
+    definition: The reporting scheduled commercial bank, on a standalone basis unless a metric says consolidated.
+    fibo: fibo-fbc-fct-fse:CommercialBank
+    bian: FinancialAccounting
+    source: {ref: practice, verified: unverified}
+
+  - id: reporting_month_end
+    name: Reporting Month End
+    kind: dimension
+    definition: >-
+      The last calendar day of the month a figure refers to. Balances are as of this date.
+      Flows cover the month ending on it. Quarter and year figures are built from months.
+    synonyms: [Month End, As-of Date, Reporting Date]
+    binds: DIM_DATE.MONTH_END_DATE
+    source: {ref: practice, verified: unverified}
+
+  - id: gl_line_item
+    name: Income Statement Line
+    kind: dimension
+    definition: The line of the profit and loss account a flow belongs to (RBI Form B schedules 13 to 16).
+    binds: FACT_GL_PNL.LINE_ITEM
+    source: {ref: practice, verified: unverified}
+
+  - id: nii_variance_method
+    name: NII Variance Method
+    kind: policy
+    definition: >-
+      A change in Net Interest Income between two periods is split into three effects.
+      Volume: change in average balance times the prior rate. Rate: change in rate times the
+      prior average balance. Mix: the remainder, including the rate times volume cross-term.
+      Apply it per asset and liability class and then sum.
+    synonyms: [Rate Volume Mix, Rate/Volume Analysis]
+    source: {ref: practice, verified: unverified}
+
+  # ---------- Layer 2: atomic ----------
+  - id: fee_income
+    name: Fee Income
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Commission, exchange and brokerage income in the period (processing fees, card fees, distribution fees, transaction charges).
+    synonyms: [Fees and Commissions, Core Fee Income]
+    source: {ref: practice, verified: unverified}
+
+  - id: other_non_interest_income
+    name: Miscellaneous Income
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: "Other income not counted as Fee Income or Treasury Income, including recoveries from written-off accounts and dividends from subsidiaries."
+    source: {ref: practice, verified: unverified}
+
+  - id: staff_cost
+    name: Staff Cost
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Payments to and provisions for employees in the period.
+    synonyms: [Employee Cost]
+    source: {ref: practice, verified: unverified}
+
+  - id: other_operating_expenses
+    name: Other Operating Expenses
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: "Operating expenses other than Staff Cost: rent, technology, depreciation, marketing, outsourcing and the rest."
+    source: {ref: practice, verified: unverified}
+
+  - id: provisions_npa
+    name: Provisions for NPAs
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Charge to the profit and loss account for loan loss provisions in the period, including write-offs net of provisions released.
+    synonyms: [Loan Loss Provisions, Credit Provisions]
+    dims: [customer_segment, product]
+    source: {ref: iracp_2025, para: "80-95", verified: rbi_text}
+
+  - id: provisions_other
+    name: Other Provisions
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: "Provisions in the period other than for NPAs: standard assets, investment depreciation, contingencies."
+    source: {ref: practice, verified: unverified}
+
+  - id: tax_expense
+    name: Tax Expense
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Current and deferred income tax for the period.
+    source: {ref: practice, verified: unverified}
+
+  - id: dividends_declared
+    name: Dividends Declared
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    definition: Equity dividends declared out of the period's profit.
+    source: {ref: practice, verified: unverified}
+
+  - id: total_assets
+    name: Total Assets
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Balance sheet total at the Reporting Month End.
+    source: {ref: practice, verified: unverified}
+
+  - id: avg_total_assets
+    name: Average Total Assets
+    kind: metric
+    tier: L2
+    nature: average
+    unit: inr_crore
+    definition: Daily average of Total Assets over the period. Published ratios often use the mean of opening and closing balances instead.
+    synonyms: [Average Assets, Average Working Funds]
+    source: {ref: practice, verified: unverified}
+
+  - id: net_worth
+    name: Net Worth
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: inr_crore
+    definition: Paid-up equity capital plus reserves and surplus at the Reporting Month End.
+    synonyms: [Shareholders' Funds, Equity, Book Value]
+    source: {ref: practice, verified: unverified}
+
+  - id: avg_net_worth
+    name: Average Net Worth
+    kind: metric
+    tier: L2
+    nature: average
+    unit: inr_crore
+    definition: Average of Net Worth over the period.
+    synonyms: [Average Equity]
+    source: {ref: practice, verified: unverified}
+
+  - id: shares_outstanding
+    name: Shares Outstanding
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: crore_shares
+    definition: Number of equity shares outstanding, in crore.
+    source: {ref: practice, verified: unverified}
+
+  # ---------- Layer 2: derived ----------
+  - id: interest_income
+    name: Interest Income
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    formula: interest_income_advances + interest_income_investments + interest_income_other
+    definition: Total interest earned in the period on advances, investments and other balances.
+    synonyms: [Interest Earned]
+    source: {ref: practice, verified: unverified}
+
+  - id: nii
+    name: Net Interest Income
+    kind: metric
+    tier: L1
+    nature: flow
+    unit: inr_crore
+    direction: higher_is_better
+    formula: interest_income - interest_expense
+    neg: [interest_expense]
+    definition: >-
+      Interest Income less Interest Expense in the period. It is the bank's core revenue.
+      Explain a change in it with the NII Variance Method.
+    synonyms: [NII, Net Interest Revenue]
+    equivalents:
+      - {framework: UBPR, concept: Net interest income (TE), match: differs, why: UBPR adjusts to a tax-equivalent basis}
+      - {framework: EBA, concept: Net interest income (FINREP F 02.00), match: same, why: ""}
+    source: {ref: practice, verified: unverified}
+
+  - id: avg_earning_assets
+    name: Average Interest-Earning Assets
+    kind: metric
+    tier: L2
+    nature: average
+    unit: inr_crore
+    formula: avg_advances + avg_investments + avg_money_market_assets
+    definition: Average Advances plus Average Investments plus Average Balances with RBI and Banks.
+    synonyms: [Average Earning Assets, AIEA]
+    source: {ref: practice, verified: unverified}
+
+  - id: nim
+    name: Net Interest Margin
+    kind: metric
+    tier: L0
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: annualise(nii) / avg_earning_assets
+    definition: >-
+      Annualised Net Interest Income divided by Average Interest-Earning Assets. Some banks
+      divide by Average Total Assets instead, which gives a lower figure; check the note.
+    synonyms: [NIM, Margin]
+    equivalents:
+      - {framework: UBPR, concept: Net interest income (TE) to average earning assets, match: differs, why: Tax-equivalent adjustment and five-period average assets}
+      - {framework: EBA, concept: Net interest margin (risk dashboard), match: same, why: Uses interest-earning assets}
+    source: {ref: practice, verified: unverified}
+
+  - id: yield_on_earning_assets
+    name: Yield on Earning Assets
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: annualise(interest_income) / avg_earning_assets
+    definition: Annualised Interest Income divided by Average Interest-Earning Assets.
+    synonyms: [Asset Yield]
+    source: {ref: practice, verified: unverified}
+
+  - id: spread
+    name: Interest Spread
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: yield_on_earning_assets - cost_of_funds
+    neg: [cost_of_funds]
+    definition: Yield on Earning Assets less Cost of Funds.
+    source: {ref: practice, verified: unverified}
+
+  - id: non_interest_income
+    name: Non-Interest Income
+    kind: metric
+    tier: L1
+    nature: flow
+    unit: inr_crore
+    direction: higher_is_better
+    formula: fee_income + treasury_income + other_non_interest_income
+    definition: Fee Income plus Treasury Income plus Miscellaneous Income.
+    synonyms: [Other Income]
+    source: {ref: practice, verified: unverified}
+
+  - id: total_income
+    name: Net Total Income
+    kind: metric
+    tier: L1
+    nature: flow
+    unit: inr_crore
+    direction: higher_is_better
+    formula: nii + non_interest_income
+    definition: Net Interest Income plus Non-Interest Income. The denominator of the Cost-to-Income Ratio.
+    synonyms: [Operating Income, Net Revenue]
+    source: {ref: practice, verified: unverified}
+
+  - id: fee_income_share
+    name: Fee Income Share
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: fee_income / total_income
+    definition: Fee Income as a share of Net Total Income. Fee income needs little capital, so a higher share lifts ROE.
+    source: {ref: practice, verified: unverified}
+
+  - id: operating_expenses
+    name: Operating Expenses
+    kind: metric
+    tier: L1
+    nature: flow
+    unit: inr_crore
+    direction: lower_is_better
+    formula: staff_cost + other_operating_expenses
+    definition: Staff Cost plus Other Operating Expenses.
+    synonyms: [Opex]
+    source: {ref: practice, verified: unverified}
+
+  - id: cost_to_income
+    name: Cost-to-Income Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: operating_expenses / total_income
+    definition: Operating Expenses as a share of Net Total Income.
+    synonyms: [C/I Ratio, Efficiency Ratio, Cost Income Ratio]
+    equivalents:
+      - {framework: UBPR, concept: Efficiency ratio, match: differs, why: US version excludes amortisation of intangibles and securities gains}
+      - {framework: EBA, concept: Cost to income ratio, match: same, why: ""}
+    source: {ref: practice, verified: unverified}
+
+  - id: opex_to_assets
+    name: Operating Expenses to Average Assets
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: annualise(operating_expenses) / avg_total_assets
+    definition: Annualised Operating Expenses divided by Average Total Assets.
+    synonyms: [Cost to Assets]
+    source: {ref: practice, verified: unverified}
+
+  - id: ppop
+    name: Pre-Provision Operating Profit
+    kind: metric
+    tier: L1
+    nature: flow
+    unit: inr_crore
+    direction: higher_is_better
+    formula: total_income - operating_expenses
+    neg: [operating_expenses]
+    definition: Net Total Income less Operating Expenses. Profit before provisions and tax; the cushion that absorbs credit losses.
+    synonyms: [PPOP, Operating Profit]
+    source: {ref: practice, verified: unverified}
+
+  - id: provisions
+    name: Provisions and Contingencies
+    kind: metric
+    tier: L1
+    nature: flow
+    unit: inr_crore
+    direction: lower_is_better
+    formula: provisions_npa + provisions_other
+    definition: Provisions for NPAs plus Other Provisions, excluding tax.
+    source: {ref: practice, verified: unverified}
+
+  - id: credit_cost
+    name: Credit Cost
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: annualise(provisions_npa) / avg_advances
+    definition: >-
+      Annualised Provisions for NPAs divided by Average Advances. Some banks use total
+      Provisions and Contingencies in the numerator; check the note.
+    synonyms: [Cost of Credit, Credit Cost Ratio]
+    equivalents:
+      - {framework: EBA, concept: Cost of risk, match: differs, why: IFRS 9 expected-loss impairments over total loans}
+      - {framework: UBPR, concept: Provision for credit losses to average assets, match: differs, why: CECL lifetime expected losses over average assets}
+    source: {ref: practice, verified: unverified}
+
+  - id: pbt
+    name: Profit Before Tax
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: inr_crore
+    formula: ppop - provisions
+    neg: [provisions]
+    definition: Pre-Provision Operating Profit less Provisions and Contingencies.
+    synonyms: [PBT]
+    source: {ref: practice, verified: unverified}
+
+  - id: pat
+    name: Net Profit
+    kind: metric
+    tier: L1
+    nature: flow
+    unit: inr_crore
+    direction: higher_is_better
+    formula: pbt - tax_expense
+    neg: [tax_expense]
+    definition: Profit Before Tax less Tax Expense.
+    synonyms: [PAT, Profit After Tax, Net Income]
+    source: {ref: practice, verified: unverified}
+
+  - id: roa
+    name: Return on Assets
+    kind: metric
+    tier: L0
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: annualise(pat) / avg_total_assets
+    definition: Annualised Net Profit divided by Average Total Assets.
+    synonyms: [ROA, RoA, Return on Average Assets]
+    equivalents:
+      - {framework: UBPR, concept: Net income to average assets, match: same, why: UBPR uses a five-period average}
+      - {framework: EBA, concept: Return on assets (risk dashboard), match: same, why: ""}
+    source: {ref: harmonised, verified: secondary}
+
+  - id: equity_multiplier
+    name: Equity Multiplier
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: number
+    direction: context
+    formula: avg_total_assets / avg_net_worth
+    definition: Average Total Assets divided by Average Net Worth. Balance sheet leverage in the DuPont identity.
+    synonyms: [Leverage Multiple]
+    source: {ref: practice, verified: unverified}
+
+  - id: roe
+    name: Return on Equity
+    kind: metric
+    tier: L0
+    nature: ratio
+    unit: percent
+    direction: higher_is_better
+    formula: roa * equity_multiplier
+    definition: >-
+      Annualised Net Profit divided by Average Net Worth, written here as the DuPont
+      identity: Return on Assets times the Equity Multiplier.
+    synonyms: [ROE, RoE, Return on Average Equity]
+    equivalents:
+      - {framework: UBPR, concept: Net income to average total equity, match: same, why: ""}
+      - {framework: EBA, concept: Return on equity (risk dashboard), match: same, why: ""}
+    source: {ref: practice, verified: unverified}
+
+  - id: eps
+    name: Earnings per Share
+    kind: metric
+    tier: L0
+    nature: ratio
+    unit: inr
+    direction: higher_is_better
+    formula: pat / shares_outstanding
+    definition: Net Profit for the period divided by Shares Outstanding. Not annualised. Reported EPS uses the weighted average share count.
+    synonyms: [EPS]
+    source: {ref: practice, verified: unverified}
+
+  - id: bvps
+    name: Book Value per Share
+    kind: metric
+    tier: L0
+    nature: ratio
+    unit: inr
+    direction: higher_is_better
+    formula: net_worth / shares_outstanding
+    definition: Net Worth divided by Shares Outstanding.
+    synonyms: [BVPS, Book Value]
+    source: {ref: practice, verified: unverified}
+
+  - id: price_to_book
+    name: Price to Book
+    kind: metric
+    tier: L0
+    nature: ratio
+    unit: number
+    direction: context
+    formula: share_price / bvps
+    definition: Share Price divided by Book Value per Share. The standard valuation multiple for banks.
+    synonyms: [P/B, P/BV]
+    source: {ref: practice, verified: unverified}
+
+  - id: dividend_payout
+    name: Dividend Payout Ratio
+    kind: metric
+    tier: L1
+    nature: ratio
+    unit: percent
+    direction: context
+    formula: dividends_declared / pat
+    definition: Dividends Declared as a share of Net Profit.
+    source: {ref: practice, verified: unverified}
+
+edges:
+  - {from: reporting_month_end, to: total_deposits, type: SCOPES}
+  - {from: reporting_month_end, to: gross_advances, type: SCOPES}
+  - {from: reporting_month_end, to: gross_npa, type: SCOPES}
+  - {from: reporting_month_end, to: total_assets, type: SCOPES}
+  - {from: gl_line_item, to: bank, type: CLASSIFIES}
+  - {from: nii_variance_method, to: nii, type: SCOPES}
+  - {from: yield_on_advances, to: nim, type: INFLUENCES, sign: "+", lag_months: "0",
+     mechanism: "Loans are the largest earning asset; their yield sets most of the asset side of the margin.", evidence: rule}
+  - {from: cost_of_deposits, to: nim, type: INFLUENCES, sign: "-", lag_months: "0",
+     mechanism: "Deposits are the largest funding source; their cost sets most of the liability side of the margin.", evidence: rule}
+  - {from: cd_ratio, to: nim, type: INFLUENCES, sign: "+", lag_months: "0",
+     mechanism: "More of the balance sheet in loans (which out-yield investments) lifts asset yield, until funding cost catches up.", evidence: hypothesis}
+  - {from: roe, to: price_to_book, type: INFLUENCES, sign: "+", lag_months: "0-6",
+     mechanism: "Banks that earn above their cost of equity trade above book value.", evidence: hypothesis}
+  - {from: gnpa_ratio, to: price_to_book, type: INFLUENCES, sign: "-", lag_months: "0-6",
+     mechanism: "Investors discount book value they expect to be eroded by credit losses.", evidence: hypothesis}

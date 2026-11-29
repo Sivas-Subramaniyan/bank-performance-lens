@@ -1,0 +1,148 @@
+domain: customer
+nodes:
+  # ---------- Layer 1: concepts ----------
+  - id: customer
+    name: Customer
+    kind: entity
+    definition: >-
+      A person or legal entity that holds at least one deposit account or credit facility
+      with the bank. One Customer has one Customer Identifier across all systems.
+    synonyms: [Party, Client]
+    bian: PartyLifecycleManagement
+    binds: DIM_CUSTOMER
+    source: {ref: practice, verified: unverified}
+
+  - id: customer_identifier
+    name: Customer Identifier
+    kind: term
+    definition: >-
+      The bank-assigned unique key for a Customer (often called CIF or UCIC). It is the only
+      key to use when joining a Customer across deposits, loans and channels.
+    synonyms: [CIF, UCIC, Customer ID]
+    binds: DIM_CUSTOMER.CUSTOMER_ID
+    source: {ref: practice, verified: unverified}
+
+  - id: legal_entity
+    name: Legal Entity
+    kind: entity
+    definition: >-
+      A Customer that is an organisation recognised in law (company, LLP, trust, society),
+      as opposed to an individual.
+    fibo: cmns-org:LegalEntity
+    binds: DIM_CUSTOMER.CONSTITUTION
+    source: {ref: practice, verified: unverified}
+
+  - id: borrower_group
+    name: Group of Connected Counterparties
+    kind: entity
+    definition: >-
+      Two or more counterparties treated as one risk because one controls the other or
+      because they are economically interdependent. Control is presumed above 50% of voting
+      rights. Exposure limits apply to the group as a whole.
+    synonyms: [Borrower Group, Connected Counterparties]
+    binds: DIM_CUSTOMER.GROUP_ID
+    source: {ref: conc_2025, para: "20-21, 25", verified: rbi_text}
+
+  - id: customer_segment
+    name: Customer Segment
+    kind: dimension
+    definition: >-
+      The business segment a Customer is managed in: Retail, Agriculture, MSME or Corporate.
+      It is the first cut for every balance and asset-quality metric.
+    synonyms: [Segment, Business Segment]
+    binds: DIM_CUSTOMER.SEGMENT
+    source: {ref: practice, verified: unverified}
+
+  - id: kyc_status
+    name: KYC Status
+    kind: dimension
+    definition: >-
+      Whether the Customer's identity checks are VERIFIED, PENDING or due for periodic
+      update under RBI's Know Your Customer rules.
+    synonyms: [Know Your Customer Status]
+    binds: DIM_CUSTOMER.KYC_STATUS
+    source: {ref: practice, verified: unverified}
+
+  - id: geography
+    name: Geography
+    kind: dimension
+    definition: >-
+      Where the account is booked: state, district and RBI population group (metropolitan,
+      urban, semi-urban, rural).
+    synonyms: [Region, State, Population Group]
+    binds: DIM_BRANCH.STATE
+    source: {ref: practice, verified: unverified}
+
+  # ---------- Layer 2: metrics ----------
+  - id: customers_count
+    name: Customers
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: count
+    definition: Number of distinct Customers with at least one open account at the Reporting Month End.
+    synonyms: [Customer Base]
+    measures: customer
+    dims: [customer_segment, geography]
+    source: {ref: practice, verified: unverified}
+
+  - id: customers_lost
+    name: Customers Lost
+    kind: metric
+    tier: L2
+    nature: flow
+    unit: count
+    definition: Number of Customers who closed their last open account during the period.
+    synonyms: [Churned Customers]
+    measures: customer
+    dims: [customer_segment, geography]
+    source: {ref: practice, verified: unverified}
+
+  - id: product_holdings
+    name: Product Holdings
+    kind: metric
+    tier: L2
+    nature: stock
+    unit: count
+    definition: Total number of distinct products held, summed over all Customers, at the Reporting Month End.
+    measures: customer
+    dims: [customer_segment]
+    source: {ref: practice, verified: unverified}
+
+  - id: products_per_customer
+    name: Products per Customer
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: number
+    direction: higher_is_better
+    formula: product_holdings / customers_count
+    definition: Average number of distinct products a Customer holds. A measure of cross-sell depth.
+    synonyms: [Cross-sell Ratio, Product Holding Ratio]
+    bian: CustomerRelationshipManagement
+    source: {ref: practice, verified: unverified}
+
+  - id: customer_attrition
+    name: Customer Attrition Rate
+    kind: metric
+    tier: L3
+    nature: ratio
+    unit: percent
+    direction: lower_is_better
+    formula: annualise(customers_lost) / customers_count
+    definition: Annualised share of Customers who left the bank in the period.
+    synonyms: [Churn Rate]
+    bian: CustomerRelationshipManagement
+    source: {ref: practice, verified: unverified}
+
+edges:
+  - {from: customer, to: customer_identifier, type: IDENTIFIED_BY}
+  - {from: customer_segment, to: customer, type: CLASSIFIES}
+  - {from: kyc_status, to: customer, type: CLASSIFIES}
+  - {from: geography, to: customer, type: CLASSIFIES}
+  - {from: products_per_customer, to: customer_attrition, type: INFLUENCES, sign: "-", lag_months: "6-12",
+     mechanism: Customers holding more products face higher switching costs and leave less often., evidence: hypothesis}
+  - {from: customer_attrition, to: casa_ratio, type: INFLUENCES, sign: "-", lag_months: "0-6",
+     mechanism: Departing customers take their current and savings balances with them., evidence: hypothesis}
+  - {from: products_per_customer, to: fee_income_share, type: INFLUENCES, sign: "+", lag_months: "3-12",
+     mechanism: "More products per customer means more fee-earning relationships (cards, insurance, wealth).", evidence: hypothesis}
