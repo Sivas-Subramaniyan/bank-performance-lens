@@ -1,6 +1,6 @@
 # Bank Performance Lens
 
-A guided, five-step walkthrough that shows how a shared ontology turns a bank's messy source systems into performance answers that show their working. Built for presenting to senior stakeholders at an Indian bank.
+A guided, six-step walkthrough that shows how a shared ontology turns a bank's messy source systems into performance answers that show their working. Built for presenting to senior stakeholders at an Indian bank.
 
 **Live app:** https://sivas-subramaniyan.github.io/bank-performance-lens/
 
@@ -12,9 +12,12 @@ Everything in the app is synthetic. "Udaya Bank" does not exist and no real bank
 |---|---|
 | 1. Collect | Seven source systems with 81 messy columns, and three teams giving three different NPA ratios |
 | 2. Define | Each column mapped to one approved definition (RBI's where RBI has one); the three answers become one |
-| 3. Connect | The ontology as a graph: headline metrics in the centre, drivers around them, RBI limits attached |
-| 4. Ask | A scorecard and plain-English questions. Each answer comes with exact drivers, a product split, causes tested against the data, and a reasoning trace |
-| 5. Simulate | Six levers (repo rate, CASA share, loan growth, deposit growth, slippage ratio, costs) carried through to margin, asset quality, capital and liquidity |
+| 3. Populate | The ontology filled in: 342 sample records (loans, customers, deposits, collateral, branches) load in five stages, are typed with ontology classes and linked, then 7,920 monthly values and RBI limits are attached. The result is an explorable graph of about 390 nodes |
+| 4. Connect | The ontology as a graph: headline metrics in the centre, drivers around them, RBI limits attached |
+| 5. Ask | A scorecard and plain-English questions. Each answer comes with exact drivers, a product split, causes tested against the data, and a reasoning trace |
+| 6. Simulate | Six levers (repo rate, CASA share, loan growth, deposit growth, slippage ratio, costs) carried through to margin, asset quality, capital and liquidity |
+
+Populate graph: chips hide or show groups (customers, loans, deposits, data points…); Highlight traces NPA loans, early stress, unsecured loans or the data points; click a branch, product or segment for a summary of its loans and NPAs; drag to pull nodes out and double-click to isolate one.
 
 Tooltips: hover the small "i" on any card, or any dotted-underlined metric name, for its definition, formula, latest value and source. In the knowledge graph, drag a node to pull it out (it stays where dropped), double-click a node or use "Isolate selected" to see only its neighbourhood (1 or 2 steps), and use "Release pinned", "Fit to view" or "Reset layout" to tidy up.
 
@@ -38,6 +41,7 @@ python -m http.server 5197 --directory docs      # then open http://localhost:51
 python build.py                                  # validate the ontology, regenerate SQL and docs/data/ontology.json
 python tools/generate_bank.py                    # regenerate the synthetic bank (24 months, 106 primary inputs)
 python tools/generate_sources.py                 # regenerate the messy source samples
+python tools/generate_instances.py               # regenerate the account-level sample for the Populate step
 node tools/check.mjs                             # engine checks: ranges, identities, simulation
 ```
 

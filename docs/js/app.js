@@ -4,6 +4,7 @@ import { ai } from "./ai.js";
 import { ctx, $, esc, inr, name, node, val, delta, tone, kindChip, verChip, sourceLine } from "./ui.js";
 import { tip, tipNode, term, hideTip } from "./tips.js";
 import { renderConnect } from "./graph.js";
+import { renderPopulate } from "./populate.js";
 import { renderAsk } from "./ask.js";
 
 const STEPS = [
@@ -17,6 +18,11 @@ const STEPS = [
     notes: [["Say", "The ontology is a dictionary the whole bank shares. AI proposes the mapping; a named steward approves it."],
             ["Show", "Open one row to see the definition and its RBI source. Then show how the three NPA answers become one."],
             ["Land", "A definition is written once, owned by one team, and traceable to the regulator's text."]] },
+  { id: "populate", label: "Populate", render: renderPopulate,
+    headline: "Records flow into the ontology. Each one becomes a typed, linked fact.",
+    notes: [["Say", "This is the ontology filled in with the bank's own records. Every account, customer and figure is typed with an approved concept and linked to the others."],
+            ["Show", "Click Populate and let the five stages run. Then set Highlight to NPA loans and click the most stressed branch or product."],
+            ["Land", "The same graph answers bank-level and account-level questions, because both sit on one set of definitions."]] },
   { id: "connect", label: "Connect", render: renderConnect,
     headline: "The definitions join into one graph. Every headline number traces back to its inputs.",
     notes: [["Say", "Headline metrics sit in the centre. Each line is a formula input or a cause. Nothing here is a black box."],
@@ -246,9 +252,10 @@ $("#settingsForm").addEventListener("submit", e => { e.preventDefault(); $("#sav
 // ------------------------------------------------------------------ boot
 try {
   const get = f => fetch(`data/${f}.json`).then(r => { if (!r.ok) throw new Error(`${f}.json: ${r.status}`); return r.json(); });
-  const [onto, bank, sources] = await Promise.all(["ontology", "bank", "sources"].map(get));
+  const [onto, bank, sources, instances] = await Promise.all(["ontology", "bank", "sources", "instances"].map(get));
   ctx.E = createEngine(onto, bank);
   ctx.sources = sources;
+  ctx.instances = instances;
   S.step = Math.max(0, STEPS.findIndex(s => "#" + s.id === location.hash));
   render();
 } catch (e) {
