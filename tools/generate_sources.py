@@ -2,11 +2,13 @@
 
     python tools/generate_sources.py     -> docs/data/sources.json
 
-Each column is (name, target, sample values). `target` is an ontology node id, "DROP: reason" or
-"REVIEW: reason". Sample rows are drawn from the value lists, so the mess is deliberate and repeatable.
+Each column is (name, target, example values). `target` is an ontology node id, "DROP: reason" or
+"REVIEW: reason". Sample rows are built from instances.json and bank.json (run generate_instances.py first),
+then written with each system's own formats and spellings. Deterministic.
 """
 import json
 import random
+from datetime import date, timedelta
 from pathlib import Path
 
 random.seed(11)
@@ -137,70 +139,254 @@ CLEANUPS = [
 ]
 
 
-# Hand-written rows for the two ledgers people look at first, so each row is believable on its own
-# (a 97-day-overdue card is sub-standard, a current account pays no interest).
-ROWS = {
-    "CBS_Loan_Ledger.csv": [r.split("|") for r in """
-1|LN0048812907|CIF00812455|0412|HL|42,10,550.75|8.65|RLLR|0|STD|||61,00,000|Y|0||RET|N|30,351.05|batch_job_07|
-2|LN0048813544|812455|BR-0412|P-LOAN|245000|0.1325|FIX|12|Standard|SMA0||0|N|0.00|NA|RET|N|2705.21|SYSADMIN|
-3|LN0051120038|CIF-01190233|BR-0233|H/L|Rs. 18,45,000|8.65%|EBLR|0 days|STD|||2400000|Secured|0||RET||13,299.38|u_neha.k|
-4|LN0039917702|CIF00977120|0705|MFI-JLG|61000|21.50|Fixed|45|STD|SMA-1|||UNSEC|0|WKR SEC|AGR01|N|1,092.92|MIGRATION|
-5|LN0060045511|CIF00451200|620|WC-MSME|9.8 L|9.10|Repo-linked|63|Standard|sma 2||15,00,000|y||MSME-Micro|MFG-TEXT|N|7,431.67|batch_job_07|
-6|LN0044410982|CIF00730011|BR-0705|CC|1,12,400|17.5 pa|FIX|97|SS||30.06.26|NA|N|28,100||RET|N|0|SYSADMIN|
-7|LN0031177305|CIF00655190|0233|KCC|3,12,400|9.40|MCLR-1Y|NIL|STD|||5,50,000|Y|0|Agri-SMF|AGR01|N|2,447.13|u_neha.k|
-8|LN0029900417|CIF00120884|HO|CTL|18,50,00,000.00|9.05|MCLR|0|STD|||24,00,00,000|Secured|0.00||NBFC|Y|13,95,208.33|batch_job_07|
-9|LN0047700126|977120|0620|PL|1,96,000|0.1425|Fixed|212|Sub Std||12/08/2026|0|N|49,000.00|NA|RET|N|0|MIGRATION|
-10|LN0038801553|CIF00390027|BR-0412|HOME LN|27,60,000|8.90|RLLR|410|D1||2025-09-30|38,00,000|Y|6,90,000||RET||0|SYSADMIN|
-11|LN0052209871|CIF00881260|0705|MFI-JLG|38500|21.50|FIX|733|DBT-2||30.09.24||UNSEC|38,500|WKR SEC|AGR01|N|0|batch_job_07|
-12|LN0041156720|CIF00214455|412|WC-MSME|64,20,000|9.35|EBLR|0|STD|||90,00,000|Y|0|MSME-Micro|TRD-WHL|N|50,022.50|u_neha.k|
-""".strip().splitlines()],
-    "CBS_Deposit_Ledger.csv": [r.split("|") for r in """
-50100048812907|CIF00812455|SB|1,24,500.00|1,18,220.40|2.75|270.92|IND|1,24,500||Verified|B20260930A
-50200011973340|CIF01190233|CA|5200000|5175000|0|0|Pvt Ltd|500000||VERIFIED|B20260930A
-20100772219045|977120|FD|12.5 L|1250000|7.10|7,395.83|Individual|5,00,000|14/03/2027|verified|B20260930B
-50100093310021|CIF-00451200|SBA|Rs 48,300|51,090|2.75%|117.08|IND|48,300||Pending|B20260930A
-20100660018734|CIF00730011|TD|2,50,00,000|25000000|0.0685|1,42,708.33|CORP|5,00,000|2027-01-09|Verified|B20260930B
-50100020045566|CIF00655190|Savings|8,940|9,210.55|2.75|21.11|Individual|8940||Re-KYC due|B20260930A
-20100119087720|CIF00120884|Term|75,00,000|7500000|6.9 pa|43,125.00|Trust|5,00,000|09.11.26|VERIFIED|B20260930B
-50200031190402|CIF00390027|CA|18,40,220.10|1795000|0|0|HUF|500000||Verified|B20260930A
-20100455120093|CIF00881260|RD|96000|92000|6.75|517.50|IND|96000|2027-08-05|verified|B20260930B
-50200090017745|CIF00214455|CA|4,10,00,000|3,95,40,000|0|0|GOVT|5,00,000||Verified|B20260930A
-""".strip().splitlines()],
-}
+
+
+# ---------------------------------------------------------------------------- sample rows
+# Rows are built from the same records the Populate step loads (instances.json) and the same monthly
+# figures the app computes with (bank.json), then written the way each source system would write them:
+# mixed number formats, spellings and dates. Each row stays true to itself (a 97-day-overdue card is
+# sub-standard and accrues no interest; a current account pays no interest).
+REPORT_DATE = date(2026, 9, 30)
+R = random.Random(29)
+
+
+def inr_fmt(x, dec=2):
+    """Indian digit grouping: 4,12,55,300.00"""
+    neg, x = x < 0, abs(x)
+    whole, frac = f"{x:.{dec}f}".split(".") if dec else (f"{x:.0f}", "")
+    head, tail = whole[:-3], whole[-3:]
+    groups = []
+    while len(head) > 2:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    s = ",".join(([head] if head else []) + groups + [tail]) if len(whole) > 3 else whole
+    return ("-" if neg else "") + s + (f".{frac}" if dec else "")
+
+
+def money(rupees):
+    """One amount in one of the ways the systems write amounts."""
+    style = R.choice(["grouped", "grouped", "plain", "rs", "lakh", "dec"])
+    if style == "lakh" and 1e5 <= rupees < 1e7:
+        return f"{rupees / 1e5:.1f} L".replace(".0 L", " L")
+    if style == "rs":
+        return "Rs. " + inr_fmt(rupees, 0)
+    if style == "plain":
+        return f"{rupees:.0f}"
+    if style == "dec":
+        return f"{rupees:.2f}"
+    return inr_fmt(rupees, R.choice([0, 2]))
+
+
+def a_date(d):
+    return R.choice([d.strftime("%d/%m/%Y"), d.isoformat(), d.strftime("%d.%m.%y"), d.strftime("%d-%b-%y")])
+
+
+def code_branch(code):
+    n = code.split("-")[1]
+    return "HO" if code == "BR-0001" else R.choice([code, n, n.lstrip("0"), code])
+
+
+def code_cif(cif):
+    return R.choice([cif, cif, cif.replace("CIF", "").lstrip("0"), cif.replace("CIF", "CIF-")])
+
+
+PROD_CODE = {"home": ["HL", "H/L", "HOME LN"], "vehicle": ["AL", "AUTO", "VL"], "personal": ["PL", "P-LOAN", "PERS-LN"],
+             "cards": ["CC", "CRD", "CC"], "mfi": ["MFI-JLG", "JLG", "MFI"], "agri": ["KCC", "AGRI-GL", "KCC"],
+             "msme": ["WC-MSME", "CC-MSME", "WC-MSME"], "corp": ["CTL", "TL-CORP", "CTL"]}
+RATE = {"home": 8.65, "vehicle": 9.6, "personal": 13.25, "cards": 17.5, "mfi": 21.5, "agri": 9.4, "msme": 9.1, "corp": 9.05}
+BENCH = {"EBLR": ["RLLR", "EBLR", "Repo-linked", "EBLR"], "MCLR": ["MCLR", "MCLR-1Y", "MCLR"], "FIXED": ["FIX", "Fixed", "FIX"]}
+STAGE_TEXT = {"Regular": (["STD", "Standard", "STD"], ["", ""]), "SMA-0": (["STD", "Standard"], ["SMA0", "SMA-0", "Bkt1"]),
+              "SMA-1": (["STD", "Standard"], ["SMA-1", "SMA1"]), "SMA-2": (["STD", "Standard"], ["SMA-2", "sma 2", "SMA2"])}
+NPA_TEXT = {"SUBSTANDARD": ["SS", "Sub Std", "SUB-STD"], "DOUBTFUL": ["D1", "DBT-2", "Doubtful"], "LOSS": ["LOSS", "Loss"]}
+SECTOR_CODE = {"Textiles": "MFG-TEXT", "Food processing": "MFG-FOOD", "Steel and metals": "MFG-STL", "Logistics": "SRV-LOG",
+               "Pharmaceuticals": "MFG-PHRM", "Hospitality": "SRV-HOSP", "Infrastructure": "INFRA", "Renewable energy": "INFRA-RE"}
+USERS = ["batch_job_07", "SYSADMIN", "u_neha.k", "MIGRATION", "u_rohit.s"]
+
+
+def load_records():
+    inst = json.loads((ROOT / "docs/data/instances.json").read_text(encoding="utf-8"))
+    by = {n["id"]: n for n in inst["nodes"]}
+    out = {}
+    for e in inst["edges"]:
+        out.setdefault(e["s"], {}).setdefault(e["rel"], []).append(e["t"])
+    return inst, by, out
+
+
+def loan_rows(inst, by, out):
+    rows = []
+    loans = [n for n in inst["nodes"] if n["cls"] == "loan"]
+    for i, n in enumerate(loans, 1):
+        a, rel = n["attrs"], out[n["id"]]
+        prod = rel["is a"][0].replace("prod_", "")
+        os_rs = a["outstanding_crore"] * 1e7
+        npa = a["sma_bucket"] == "NPA"
+        ac_text, sma_text = (R.choice(NPA_TEXT[a["asset_class"]]), "") if npa else (R.choice(STAGE_TEXT[a["sma_bucket"]][0]), R.choice(STAGE_TEXT[a["sma_bucket"]][1]))
+        col = rel.get("secured by")
+        unsecured = a["secured"] == "No"
+        # secured loans always carry a security value: the collateral record where there is one, else the LTV-implied value
+        sec_val = by[col[0]]["attrs"]["realisable_value_crore"] * 1e7 if col else 0 if unsecured else os_rs * R.uniform(1.25, 1.7)
+        prov_rate = {"STANDARD": 0.004 if prod not in ("home", "agri", "msme") else 0.0025, "SUBSTANDARD": 0.25 if unsecured else 0.15,
+                     "DOUBTFUL": 1.0 if unsecured else 0.4, "LOSS": 1.0}[a["asset_class"]]
+        rate = RATE[prod] + R.choice([-0.25, 0, 0, 0.1, 0.25])
+        accr = 0 if npa else os_rs * rate / 100 / 12
+        psl = {"agri": R.choice(["AGRI", "Agri-SMF"]), "msme": "MSME-Micro", "mfi": "WKR SEC"}.get(prod, R.choice(["", "NA"]))
+        sector = SECTOR_CODE[by[rel["in sector"][0]]["label"]] if "in sector" in rel else ("AGR01" if prod in ("agri", "mfi") else "RET")
+        dpd = a["days_past_due"]
+        rows.append([
+            str(i), n["id"], code_cif(rel["borrowed by"][0]), code_branch(rel["booked at"][0]), R.choice(PROD_CODE[prod]),
+            money(os_rs), R.choice([f"{rate:.2f}", f"{rate:.2f}%", f"{rate / 100:.4f}", f"{rate:g} pa"]), R.choice(BENCH[a["benchmark"]]),
+            R.choice(["0", "NIL", "0 days"]) if dpd == 0 else str(dpd), ac_text, sma_text,
+            a_date(REPORT_DATE - timedelta(days=dpd - 90)) if npa else "",
+            (money(sec_val) if sec_val else R.choice(["0", "", "NA"])), R.choice(["N", "UNSEC", "N"]) if unsecured else R.choice(["Y", "Secured", "y"]),
+            money(os_rs * prov_rate) if npa else R.choice(["0", "0.00", ""]), psl, sector,
+            "Y" if R.random() < 0.04 else R.choice(["N", "N", ""]), inr_fmt(accr) if accr else "0", R.choice(USERS), ""])
+    return rows
+
+
+def deposit_rows(inst, by, out):
+    rows = []
+    for n in [n for n in inst["nodes"] if n["cls"] == "deposit_account"]:
+        a, rel = n["attrs"], out[n["id"]]
+        cust = by[rel["held by"][0]]
+        t, bal = a["deposit_type"], a["balance_crore"] * 1e7
+        rate = {"CURRENT": 0, "SAVINGS": 2.75, "TERM": R.choice([6.75, 6.9, 7.1, 7.25])}[t]
+        avg = bal * R.uniform(0.93, 1.04)
+        ctype = R.choice(["IND", "Individual", "IND", "HUF"]) if cust["cls"] == "customer" else R.choice(["Pvt Ltd", "CORP", "Ltd", "LLP"])
+        rows.append([
+            n["id"], code_cif(cust["id"]), R.choice({"CURRENT": ["CA", "CA", "Current"], "SAVINGS": ["SB", "SBA", "Savings"], "TERM": ["TD", "FD", "Term", "RD"]}[t]),
+            money(bal), money(avg), "0" if rate == 0 else R.choice([f"{rate:g}", f"{rate:g}%", f"{rate / 100:.4f}", f"{rate:g} pa"]),
+            "0" if rate == 0 else inr_fmt(avg * rate / 100 / 12), ctype, money(min(bal, 5e5)),
+            a_date(REPORT_DATE + timedelta(days=R.randint(40, 700))) if t == "TERM" else "",
+            R.choice(["Verified", "VERIFIED", "verified", "Verified"]) if cust["attrs"].get("kyc") == "Verified" else R.choice(["Pending", "Re-KYC due"]),
+            R.choice(["B20260930A", "B20260930B"])])
+    return rows
+
+
+def collection_rows(inst, by, out):
+    rows = []
+    for n in [n for n in inst["nodes"] if n["cls"] == "loan"]:
+        a, rel = n["attrs"], out[n["id"]]
+        prod = rel["is a"][0].replace("prod_", "")
+        if prod == "corp":
+            continue
+        emi = n["attrs"]["outstanding_crore"] * 1e7 * {"home": 0.011, "vehicle": 0.03, "personal": 0.036, "cards": 0.11, "mfi": 0.06,
+                                                         "agri": 0.02, "msme": 0.04}[prod]
+        b = a["sma_bucket"]
+        paid = emi if b == "Regular" else emi * R.choice([0, 0, 0.5]) if b != "NPA" else 0
+        bounce = 0 if b == "Regular" else 1
+        rows.append([R.choice([n["id"], n["id"][2:].lstrip("0"), "LN-" + n["id"][2:]]),
+                     {"Regular": R.choice(["X", "0-30", "Bkt0"]), "SMA-0": R.choice(["0-30", "Bkt1"]), "SMA-1": R.choice(["31-60", "B2"]),
+                      "SMA-2": R.choice(["61-90", "B3"]), "NPA": R.choice(["90+", "NPA"])}[b],
+                     money(emi), money(paid) if paid else R.choice(["0", "NIL"]), "0" if prod == "agri" else "1", str(bounce) if prod != "agri" else "",
+                     R.choice(["AG-014", "AG-102", "INHOUSE"]) if b != "Regular" else "",
+                     a_date(REPORT_DATE + timedelta(days=R.randint(3, 14))) if b not in ("Regular", "NPA") else R.choice(["", "next wk"]) if b == "NPA" else "",
+                     {"Regular": "", "NPA": R.choice(["cust not traceable", "legal notice sent", "settlement proposal awaited"])}.get(b, R.choice(
+                         ["cust not available, will pay next wk", "paid at branch", "salary delayed, PTP taken", "shifted, new addr reqd"]))])
+    return rows
+
+
+def gl_rows(inst, bank):
+    branches = [n for n in inst["nodes"] if n["cls"] == "branch"]
+    last = len(bank["months"]) - 1
+    s = bank["series"]
+    per_branch = 1 / 1500                                # the bank has about 1,500 branches; these are 12 of them
+    lines = [("110100", ["Int on Adv", "Interest on advances", "INT-ADV"], s["interest_income_advances"][last], "cr"),
+             ("210100", ["Int. exp - deposits", "Interest on deposits", "INT EXP DEP"], s["interest_expense_deposits"][last], "dr"),
+             ("130500", ["Commn/Exch/Brok", "Commission and fees", "FEE INC"], s["fee_income"][last], "cr"),
+             ("310100", ["Staff exp", "Staff expenses", "SAL & ALLOW"], s["staff_cost"][last], "dr"),
+             ("320400", ["Prov for NPA", "Prov-NPA", "Provision - NPA"], s["provisions_npa"][last], "dr")]
+    rows = []
+    for b in branches:
+        scale = per_branch * (8 if b["id"] == "BR-0001" else R.uniform(0.6, 1.6))
+        for code, desc, amt, side in lines:
+            v = amt * 1e7 * scale * R.uniform(0.85, 1.15)
+            rows.append([code, R.choice(desc), R.choice(["Sep-26", "2026-09", "30/09/2026", "FY27 M06"]), code_branch(b["id"]),
+                         inr_fmt(v) if side == "cr" else "0", inr_fmt(v) if side == "dr" else R.choice(["0", "0.00"]),
+                         inr_fmt(v) if side == "cr" else R.choice([f"({inr_fmt(v)})", "-" + inr_fmt(v)]), R.choice(["INR", "INR", "Rs"]),
+                         R.choice(["", "", "", "adj entry", "reversal - see JV 4471"])])
+    return rows
+
+
+def treasury_rows():
+    rows = []
+    for i in range(42):
+        kind = R.choice(["GS", "GS", "GS", "SDL", "SDL", "TB", "CORP"])
+        yr = R.randint(2027, 2054)
+        cpn = round(R.uniform(6.4, 7.6), 2)
+        desc = {"GS": f"{cpn:.2f}% GS {yr}", "SDL": f"{R.choice(['MH', 'KA', 'TN', 'GJ', 'UP'])} SDL {cpn:.2f}% {yr}", "TB": f"{R.choice([91, 182, 364])} DTB",
+                "CORP": f"{R.choice(['PSU PWR', 'NBFC', 'HFC', 'INFRA'])} {cpn + 0.6:.2f} NCD {yr}"}[kind]
+        isin = ("IN00" if kind in ("GS", "TB") else "IN15" if kind == "SDL" else "INE9") + f"{R.randint(10**7, 10**8 - 1)}"
+        cat = R.choice(["HTM", "HTM", "AFS", "Avl for Sale", "FVTPL", "Held to Mat", "HFT"])
+        book = round(R.uniform(25, 1500), 2)
+        ytm = round(cpn + R.uniform(-0.3, 0.3), 2)
+        rows.append([isin, desc, cat, R.choice([f"{book:.2f}", inr_fmt(book), f"{book:.2f} Cr"]), f"{book * R.uniform(0.97, 1.02):.2f}",
+                     R.choice([f"{ytm:.2f}", f"{ytm:.2f}%", f"{ytm / 100:.4f}"]), "N" if kind == "CORP" else R.choice(["Y", "Yes", "Y"]),
+                     f"{book * cpn / 100 / 12:.2f}", R.choice(["D014", "D022", "D007"])])
+    return rows
+
+
+def returns_rows(bank):
+    s, rows = bank["series"], []
+    for i, m in enumerate(bank["months"]):
+        y, mo = map(int, m.split("-"))
+        d = (date(y + (mo == 12), mo % 12 + 1, 1) - timedelta(days=1))
+        f = lambda k: R.choice([inr_fmt(s[k][i], 0), f"{s[k][i]:.1f}", inr_fmt(s[k][i], 1)])
+        rows.append([R.choice([d.strftime("%d-%b-%y"), d.isoformat(), d.strftime("%d/%m/%Y")]), f("cet1_capital"), f("at1_capital"), f("tier2_capital"),
+                     f("credit_rwa"), f("market_rwa"), f("operational_rwa"), f("leverage_exposure_measure"), f("hqla_amount"), f("net_cash_outflows_30d"),
+                     f("available_stable_funding"), f("required_stable_funding"), R.choice(["R. Menon", "S. Iyer"])])
+    return rows
+
+
+def channel_rows(inst, bank):
+    s, last = bank["series"], len(bank["months"]) - 1
+    total = s["total_transactions"][last] / 1500
+    digital = s["digital_transactions"][last] / s["total_transactions"][last]
+    rows = []
+    share = {"BR": (1 - digital) * 0.55, "ATM": (1 - digital) * 0.45, "INB": digital * 0.18, "MB": digital * 0.32, "UPI": digital * 0.50}
+    names = {"BR": ["BR", "Branch"], "ATM": ["ATM"], "INB": ["NETBNK", "INB"], "MB": ["MB", "Mobile"], "UPI": ["UPI"]}
+    for b in [n for n in inst["nodes"] if n["cls"] == "branch" and n["id"] != "BR-0001"]:
+        size, staff = R.uniform(0.6, 1.5), R.randint(9, 26)
+        for ch, sh in share.items():
+            rows.append([R.choice(["Sep-26", "2026-09", "09/2026"]), code_branch(b["id"]), R.choice(names[ch]), money(total * size * sh).replace("Rs. ", ""),
+                         str(R.randint(0, 6 if ch in ("BR", "ATM") else 3)), R.choice(["0", "0.00"]) if R.random() > 0.08 else inr_fmt(R.randint(20, 250) * 1000),
+                         str(staff) if ch == "BR" else "", R.choice(["", "0", "#REF!"])])
+    return rows
 
 
 def main():
     onto = json.loads((ROOT / "docs/data/ontology.json").read_text(encoding="utf-8"))
+    bank = json.loads((ROOT / "docs/data/bank.json").read_text(encoding="utf-8"))
+    inst, by, out = load_records()
     ids = {n["id"] for n in onto["nodes"]}
+    built = {"CBS_Loan_Ledger.csv": loan_rows(inst, by, out), "CBS_Deposit_Ledger.csv": deposit_rows(inst, by, out),
+             "Finance_GL_TrialBalance.xlsx": gl_rows(inst, bank), "Treasury_Positions.xlsx": treasury_rows(),
+             "Risk_Regulatory_Returns.xlsx": returns_rows(bank), "Collections_Tracker.xlsx": collection_rows(inst, by, out),
+             "Channels_Service_MIS.csv": channel_rows(inst, bank)}
     systems = []
     for file, system, owner, rows, cols in SYSTEMS:
+        sample = built[file]
+        assert all(len(r) == len(cols) for r in sample), f"{file}: a row has the wrong number of cells"
         columns = []
-        for name, target, samples in cols:
+        for i, (name, target, _) in enumerate(cols):
+            seen = list(dict.fromkeys(r[i] for r in sample if r[i]))       # distinct values, in order, for step 2
             status, _, reason = target.partition(": ")
+            col = {"name": name, "samples": seen[:8] or [""]}
             if status in ("DROP", "REVIEW"):
-                columns.append({"name": name, "status": status.lower(), "reason": reason, "samples": samples})
+                col.update(status=status.lower(), reason=reason)
             else:
                 assert target in ids, f"{file}.{name}: {target} is not an ontology node"
-                columns.append({"name": name, "status": "mapped", "target": target, "samples": samples})
-        sample = [[random.choice(c[2]) for c in cols] for _ in range(12)]
-        for i, row in enumerate(sample):                         # keep serial numbers in order
-            if cols[0][0] == "SR_NO":
-                row[0] = str(i + 1)
-        if file in ROWS:
-            sample = ROWS[file]
-            assert all(len(r) == len(cols) for r in sample), f"{file}: a hand-written row has the wrong number of cells"
+                col.update(status="mapped", target=target)
+            columns.append(col)
         systems.append({"file": file, "system": system, "owner": owner, "rows": rows, "columns": columns, "sample": sample})
     for c in CONFLICTS:
         assert c["node"] in ids
     for _, _, node in CLEANUPS:
         assert node in ids
-    out = {"systems": systems, "conflicts": CONFLICTS,
-           "cleanups": [{"from": a, "to": b, "node": n} for a, b, n in CLEANUPS]}
+    out_doc = {"systems": systems, "conflicts": CONFLICTS, "cleanups": [{"from": a, "to": b, "node": n} for a, b, n in CLEANUPS]}
     path = ROOT / "docs/data/sources.json"
-    path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
-    n = sum(len(s["columns"]) for s in systems)
-    print(f"wrote {path.relative_to(ROOT)}: {len(systems)} systems, {n} columns, "
-          f"{sum(1 for s in systems for c in s['columns'] if c['status'] == 'mapped')} mapped")
+    path.write_text(json.dumps(out_doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
+    print(f"wrote {path.relative_to(ROOT)}: " + ", ".join(f"{s['file']} {len(s['sample'])} rows" for s in systems) +
+          f"; {sum(len(s['sample']) for s in systems)} rows, {path.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

@@ -148,7 +148,8 @@ def main():
         seg = random.choice(["Retail"] * 6 + ["MSME", "Corporate", "Agriculture"])
         pool = customers.get(seg, [])
         cust = random.choice(pool) if pool and random.random() < 0.6 else new_customer(seg, random.choice(branch_codes))
-        t = random.choice(["SAVINGS"] * 5 + ["CURRENT"] * 2 + ["TERM"] * 3)
+        # companies cannot hold savings accounts in India: current accounts and term deposits only
+        t = random.choice(["CURRENT"] * 3 + ["TERM"] * 2) if seg in ("MSME", "Corporate") else random.choice(["SAVINGS"] * 5 + ["CURRENT"] + ["TERM"] * 3)
         bal = round(random.uniform(0.0005, 0.05) if seg in ("Retail", "Agriculture") else random.uniform(0.2, 25), 4)
         aid = add(f"{50100000000000 + k * 7919}", "deposit_account", f"{t.title()} {k + 1:03d}", balance_crore=bal, deposit_type=t,
                   insured="Yes" if bal <= 0.05 else "Partly")

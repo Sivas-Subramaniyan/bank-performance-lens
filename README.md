@@ -10,7 +10,7 @@ Everything in the app is synthetic. "Udaya Bank" does not exist and no real bank
 
 | Step | What the audience sees |
 |---|---|
-| 1. Collect | Seven source systems with 81 messy columns, and three teams giving three different NPA ratios |
+| 1. Collect | Seven source systems with 81 messy columns and 424 sample rows, and three teams giving three different NPA ratios |
 | 2. Define | Each column mapped to one approved definition (RBI's where RBI has one); the three answers become one |
 | 3. Populate | The ontology filled in: 342 sample records (loans, customers, deposits, collateral, branches) load in five stages, are typed with ontology classes and linked, then 7,920 monthly values and RBI limits are attached. The result is an explorable graph of about 390 nodes |
 | 4. Connect | The ontology as a graph: headline metrics in the centre, drivers around them, RBI limits attached |
@@ -40,8 +40,8 @@ Questions work without a key: the built-in engine handles the suggested question
 python -m http.server 5197 --directory docs      # then open http://localhost:5197
 python build.py                                  # validate the ontology, regenerate SQL and docs/data/ontology.json
 python tools/generate_bank.py                    # regenerate the synthetic bank (24 months, 106 primary inputs)
-python tools/generate_sources.py                 # regenerate the messy source samples
 python tools/generate_instances.py               # regenerate the account-level sample for the Populate step
+python tools/generate_sources.py                 # regenerate the messy source rows (built from the instances and the bank data)
 node tools/check.mjs                             # engine checks: ranges, identities, simulation
 ```
 

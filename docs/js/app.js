@@ -118,7 +118,7 @@ function renderCollect(el) {
           <span class="muted"><b class="num">${m}</b> mapped · <b class="num">${d}</b> dropped${r ? ` · <b class="num">${r}</b> to review` : ""}</span></button>`; }).join("")}</div></div>
       <div class="panel"><header><h3>${esc(sys.file)}</h3><span class="sub">${esc(sys.system)} · owner: ${esc(sys.owner)} · ${sys.sample.length} sample rows</span>
           <span style="margin-left:auto;display:flex;gap:6px"><span class="chip mapped">mapped</span><span class="chip review">to review</span><span class="chip drop">junk</span></span></header>
-        <div class="scroll"><table class="raw"><thead><tr>${sys.columns.map(c => `<th class="${c.status}">${esc(c.name)}<small>${c.status === "mapped" ? term(c.target) : `<span class="term" data-tip="${esc(c.reason)}">${c.status === "drop" ? "dropped" : "to review"}</span>`}</small></th>`).join("")}</tr></thead>
+        <div class="scroll rawwrap"><table class="raw"><thead><tr>${sys.columns.map(c => `<th class="${c.status}">${esc(c.name)}<small>${c.status === "mapped" ? term(c.target) : `<span class="term" data-tip="${esc(c.reason)}">${c.status === "drop" ? "dropped" : "to review"}</span>`}</small></th>`).join("")}</tr></thead>
           <tbody>${sys.sample.map(r => `<tr>${r.map((v, i) => `<td class="${sys.columns[i].status}">${v === "" ? '<span class="muted">null</span>' : esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
     </div>`;
 }
