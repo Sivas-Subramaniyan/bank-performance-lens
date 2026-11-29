@@ -35,7 +35,6 @@ const STEPS = [
 
 const S = ctx.state = { step: 0, sys: 0, conflict: 0, mapFilter: "all", mapSys: "all", view: "drivers", selected: "nim", compare: "qoq",
   chat: [], evidence: "", pending: null, levers: {}, notes: false };
-try { S.notes = localStorage.getItem("lens.notes") === "1"; } catch { /* private window */ }
 
 ctx.go = (id, patch = {}) => { Object.assign(S, patch); const i = STEPS.findIndex(s => s.id === id); if (i >= 0) { S.step = i; history.replaceState(null, "", "#" + id); render(); scrollTo(0, 0); } };
 
@@ -47,12 +46,36 @@ function render() {
   $("#back").hidden = S.step === 0;
   $("#next").hidden = S.step === STEPS.length - 1;
   if (S.step < STEPS.length - 1) $("#next").textContent = `Next: ${STEPS[S.step + 1].label} →`;
-  $("#notesBtn").setAttribute("aria-pressed", S.notes);
   $("#notes").hidden = !S.notes;
-  $("#notes").innerHTML = step.notes.map(([k, t]) => `<div><b>${k}</b>${esc(t)}</div>`).join("");
+  $("#notes").innerHTML = step.notes.map(([k, t]) => `<div><b>${k}</b>${esc(t)}</div>`).join("") + `<span class="keys">N hide · P separate window</span>`;
+  syncNotesWindow();
   $("#settingsBtn").textContent = ai.ready ? "Settings · Gemini on" : "Settings";
   $("#view").onclick = null;                       // each step installs its own handler
   step.render($("#view"));
+}
+
+// ------------------------------------------------------------------ presenter notes in their own window
+// Keep this window on the presenter's screen while the main window is shared. Arrow keys in it drive the deck.
+let notesWin = null;
+function openNotesWindow() {
+  notesWin = window.open("", "lens-notes", "width=480,height=420");
+  if (!notesWin) return;
+  notesWin.document.open();
+  notesWin.document.write(`<!doctype html><meta charset="utf-8"><title>Presenter notes · Performance Lens</title>
+<style>body{margin:0;padding:22px 24px;border-top:4px solid #86bc25;font:16px/1.55 "Open Sans","Segoe UI",Arial,sans-serif;color:#000}
+.s{font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#046a38;margin:0 0 16px}
+p{margin:0 0 16px} b{display:block;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:#53565a}
+.k{font-size:12px;color:#75787b}</style><div id="n"></div><p class="k">← → move the deck from here.</p>`);
+  notesWin.document.close();
+  notesWin.addEventListener("keydown", keyNav);
+  S.notes = false;
+  render();
+}
+function syncNotesWindow() {
+  if (!notesWin || notesWin.closed) return;
+  const step = STEPS[S.step];
+  notesWin.document.getElementById("n").innerHTML = `<p class="s">Step ${S.step + 1} of ${STEPS.length} · ${step.label}</p>` +
+    step.notes.map(([k, t]) => `<p><b>${k}</b>${esc(t)}</p>`).join("");
 }
 
 // ------------------------------------------------------------------ shared: one question, several answers
@@ -182,7 +205,6 @@ document.addEventListener("click", e => {
   if (t.dataset.step) return ctx.go(t.dataset.step);
   if (t.id === "back") return ctx.go(STEPS[S.step - 1].id);
   if (t.id === "next") return ctx.go(STEPS[S.step + 1].id);
-  if (t.id === "notesBtn") { S.notes = !S.notes; try { localStorage.setItem("lens.notes", S.notes ? "1" : "0"); } catch { /* ignore */ } return render(); }
   if (t.id === "settingsBtn") return openSettings();
   if (t.id === "closeSettings") return $("#settings").close();
   if (t.id === "checkKey") return void checkKey();
@@ -199,11 +221,14 @@ document.addEventListener("input", e => {
   if (e.target.dataset.lever) { S.levers[e.target.dataset.lever] = +e.target.value; paintSim(); }
   if (e.target.id === "mapSys") { S.mapSys = e.target.value; render(); }
 });
-document.addEventListener("keydown", e => {
-  if (e.target.closest("input, select, textarea, dialog") || e.metaKey || e.ctrlKey || e.altKey) return;
+function keyNav(e) {
+  if (e.target.closest?.("input, select, textarea, dialog") || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "ArrowRight" && S.step < STEPS.length - 1) ctx.go(STEPS[S.step + 1].id);
   if (e.key === "ArrowLeft" && S.step > 0) ctx.go(STEPS[S.step - 1].id);
-});
+  if (e.key === "n" || e.key === "N") { S.notes = !S.notes; render(); }
+  if (e.key === "p" || e.key === "P") openNotesWindow();
+}
+document.addEventListener("keydown", keyNav);
 addEventListener("hashchange", () => { const i = STEPS.findIndex(s => "#" + s.id === location.hash); if (i >= 0 && i !== S.step) { S.step = i; render(); } });
 
 $("#settingsForm").addEventListener("submit", e => { e.preventDefault(); $("#saveKey").click(); });   // Enter saves instead of closing

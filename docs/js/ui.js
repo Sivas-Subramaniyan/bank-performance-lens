@@ -7,8 +7,9 @@ export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;"
 export const inr = new Intl.NumberFormat("en-IN");
 export const TIER = { L0: "Headline", L1: "Driver", L2: "Component", L3: "Operational", X: "External" };
 export const VER = { rbi_text: "Read in RBI text", secondary: "Secondary source", unverified: "Not verified", practice: "Market convention" };
-export const DOMAIN_COLOR = { finance: "#0b8a8c", advances: "#5fa646", funding: "#2f7fd1", asset_quality: "#d1483f", treasury: "#c9861a",
-  capital: "#7a5cc2", customer: "#d0569b", operations: "#7b8794", macro: "#e07b39" };
+// Deloitte digital palette
+export const DOMAIN_COLOR = { finance: "#046a38", advances: "#86bc25", funding: "#0076a8", asset_quality: "#da291c", treasury: "#ed8b00",
+  capital: "#012169", customer: "#0097a9", operations: "#75787b", macro: "#62b5e5" };
 
 export const node = id => ctx.E.byId[id];
 export const name = id => node(id)?.name ?? id;

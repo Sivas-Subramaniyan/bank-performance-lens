@@ -16,7 +16,7 @@ Everything in the app is synthetic. "Udaya Bank" does not exist and no real bank
 | 4. Ask | A scorecard and plain-English questions. Each answer comes with exact drivers, a product split, causes tested against the data, and a reasoning trace |
 | 5. Simulate | Six levers (repo rate, CASA share, loan growth, deposit growth, slippage ratio, costs) carried through to margin, asset quality, capital and liquidity |
 
-Presenter aids: the **Presenter notes** button shows a three-line talk track for each step (say, show, land). The left and right arrow keys move between steps. Detail sits behind dropdowns so each screen reads at a glance.
+Presenter aids (no button on screen): press **N** for a small corner card with a three-line talk track (say, show, land), or **P** to open the notes in a separate window you keep on your own screen; arrow keys in that window drive the deck. The left and right arrow keys move between steps. The shortcuts are also listed under Settings. Detail sits behind dropdowns so each screen reads at a glance.
 
 ## How it works
 

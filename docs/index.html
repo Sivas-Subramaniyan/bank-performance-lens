@@ -6,16 +6,15 @@
 <title>Performance Lens</title>
 <meta name="description" content="A guided walkthrough of a bank performance ontology: from messy source systems to answers that show their working. Synthetic data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="mark" aria-hidden="true"></span><span><b>Performance</b>Lens</span><span class="bank" title="Every figure in this app is generated. No real bank's data is used.">Udaya Bank · synthetic data</span></div>
+  <div class="brand"><span><b>Performance</b> <span class="lens">Lens</span><span class="dot" aria-hidden="true"></span></span><span class="bank" title="Every figure in this app is generated. No real bank's data is used.">Udaya Bank · synthetic data</span></div>
   <nav class="steps" id="steps" aria-label="Walkthrough steps"></nav>
   <div class="tools">
-    <button id="notesBtn" aria-pressed="false" title="Show or hide the talk track for this step">Presenter notes</button>
-    <button id="settingsBtn" title="Gemini API key for free-text questions">Settings</button>
+    <button id="settingsBtn" title="Gemini API key and presenter shortcuts">Settings</button>
   </div>
 </header>
 
@@ -31,6 +30,7 @@
 <dialog id="settings" aria-labelledby="setTitle">
   <form method="dialog" id="settingsForm">
     <h2 id="setTitle">Settings</h2>
+    <p class="fine"><b>Presenting:</b> press <kbd>N</kbd> to show or hide the talk track in a small corner card. Press <kbd>P</kbd> to open it in a separate window you can keep on your own screen. <kbd>←</kbd> <kbd>→</kbd> move between steps.</p>
     <p>Questions work without a key: the built-in engine answers the suggested questions and simple ones you type.</p>
     <p>Add a Gemini API key to ask anything in your own words. Gemini reads the question and writes the summary. <b>Every number still comes from the engine.</b></p>
     <label for="geminiKey">Gemini API key</label>
