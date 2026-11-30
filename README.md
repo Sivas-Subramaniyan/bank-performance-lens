@@ -185,7 +185,7 @@ FIBO classes were checked against the FIBO source files on GitHub. Only 13 nodes
 Nothing has been run in Snowflake. There was no Snowflake connection for this build.
 
 - `01_base_schema.sql` and `02_semantic_view.sql` use generally available features and should run on any standard account. The Semantic View was written against the `CREATE SEMANTIC VIEW` reference and its validation rules.
-- `03_ontology_install.sql` needs Business Ontology, which is in private preview. It follows the calls in Snowflake's November 2026 bank guide. Four assumptions about argument values are listed at the top of that file.
+- `03_ontology_install.sql` needs Business Ontology, which is in private preview. Its calls match Snowflake's own bank demo (`bank-ontology-demo`, November 2026): a pre-flight check, `formula` and `formulaSource` on every metric, short labels on CUSTOM relationships, `entityQualifier` on table-level metric bindings, `objectName` on table bindings, descriptions within 280 characters, and a read-back at the end. One thing is still unconfirmed: the demo only uses the ENTITY, TERM and METRIC kinds, while our dimension and policy nodes use the DIMENSION and POLICY kinds that Snowflake's guide lists.
 - Balances use `NON ADDITIVE BY` a month-end dimension. Flows are annualised as `x * 12 / months in the query window`, so ratios are correct at month, quarter or year grain.
 - Year-on-year growth uses a stored year-ago column. Replace it with a `LAG` window metric once tested.
 
